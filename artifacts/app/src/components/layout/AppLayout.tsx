@@ -1,0 +1,65 @@
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/contexts/AuthContext";
+import { LayoutDashboard, User as UserIcon, FileText, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  const { logout, user } = useAuth();
+  const [location] = useLocation();
+
+  const handleLogout = () => {
+    logout();
+  };
+
+  return (
+    <div className="min-h-screen flex bg-background">
+      {/* Sidebar */}
+      <aside className="w-64 border-r bg-sidebar flex flex-col hidden md:flex">
+        <div className="p-6">
+          <h1 className="text-xl font-semibold text-sidebar-foreground">
+            Career Hub
+          </h1>
+        </div>
+        
+        <nav className="flex-1 px-4 space-y-2">
+          <Link href="/dashboard">
+            <a className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location === "/dashboard" ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`} data-testid="nav-dashboard">
+              <LayoutDashboard size={20} />
+              Dashboard
+            </a>
+          </Link>
+          <Link href="/profile">
+            <a className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location === "/profile" ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`} data-testid="nav-profile">
+              <UserIcon size={20} />
+              Profile
+            </a>
+          </Link>
+          <Link href="/resume">
+            <a className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location === "/resume" ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`} data-testid="nav-resume">
+              <FileText size={20} />
+              Resume
+            </a>
+          </Link>
+        </nav>
+
+        <div className="p-4 border-t border-sidebar-border">
+          <div className="mb-4 px-3">
+            <p className="text-sm font-medium truncate">{user?.name}</p>
+            <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+          </div>
+          <Button variant="outline" className="w-full justify-start text-muted-foreground" onClick={handleLogout} data-testid="button-logout">
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign Out
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 p-6 lg:p-8 max-w-5xl mx-auto w-full">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}

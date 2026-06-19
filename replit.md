@@ -1,44 +1,77 @@
-# [Project name]
+# Career Hub — AI Job Application Assistant
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A personal hub for job seekers to manage their professional profile, resume, and career details in one clean, organized workspace.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/app run dev` — run the frontend (port 23863)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL` — Postgres connection string (auto-provisioned by Replit)
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- Frontend: React + Vite + Tailwind CSS + shadcn/ui (artifact: `artifacts/app`)
+- API: Express 5 (artifact: `artifacts/api-server`)
 - DB: PostgreSQL + Drizzle ORM
+- Auth: JWT (bcrypt password hashing, jsonwebtoken)
+- File uploads: multer (PDF resumes stored in `artifacts/api-server/uploads/`)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — source of truth for all API contracts
+- `lib/db/src/schema/` — Drizzle table definitions (users, profiles, resumes)
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/api-server/src/lib/auth.ts` — JWT sign/verify + requireAuth middleware
+- `artifacts/api-server/uploads/` — uploaded resume PDFs
+- `artifacts/app/src/pages/` — React pages (login, register, dashboard, profile, resume)
+- `artifacts/app/src/contexts/AuthContext.tsx` — JWT auth state management
+
+## Database Schema
+
+- `users` — id, email, password_hash, name, created_at, updated_at
+- `profiles` — id, user_id (FK), name, email, phone, linkedin_url, github_url, portfolio_url, location, graduation_year, skills (text[]), updated_at
+- `resumes` — id, user_id (FK), filename (server filename), original_name, uploaded_at
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- JWT auth stored in localStorage; `setAuthTokenGetter` from `@workspace/api-client-react` injects it into all API calls automatically
+- Resume upload uses native `fetch` with `FormData` (not generated hook) because multipart/form-data + custom auth headers require special handling
+- Supabase was requested but not used — Replit's built-in PostgreSQL + JWT auth is more integrated and supports rollback
+- Resume files stored on disk in `artifacts/api-server/uploads/` keyed by `resume_{userId}_{timestamp}.pdf`; old file is deleted on re-upload
+- Profile is upserted (create-or-update) on PUT — no separate create endpoint needed
 
-## Product
+## Product (Milestone 1)
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- User signup and login with JWT authentication
+- Profile page: save name, email, phone, LinkedIn, GitHub, portfolio URL, location, graduation year, skills
+- Resume upload: drag-and-drop PDF upload, view and download current resume
+- Dashboard: profile completeness indicator, resume status, skills summary, all saved details at a glance
+
+## Milestone Roadmap
+
+- **Milestone 1** (complete): Auth, profile management, resume upload, dashboard
+- **Milestone 2** (future): Job scraping, job tracking board
+- **Milestone 3** (future): AI scoring / cover letter generation
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Node.js/Express backend (not FastAPI/Python)
+- Modular architecture for adding AI scoring and automation later
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm --filter @workspace/db run push` after schema changes
+- Re-run `pnpm --filter @workspace/api-spec run codegen` after any OpenAPI spec change
+- bcrypt requires build approval — already added to `onlyBuiltDependencies` in `pnpm-workspace.yaml`
+- Resume upload endpoint is NOT in codegen (multipart causes TS2308 collision with File/Blob types); use native fetch directly
 
 ## Pointers
 
