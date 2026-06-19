@@ -140,6 +140,84 @@ export const UploadResumeResponse = zod.object({
 
 
 /**
+ * @summary Parse and analyze the uploaded resume PDF
+ */
+export const analyzeResumeResponseCompletenessScoreMin = 0;
+export const analyzeResumeResponseCompletenessScoreMax = 100;
+
+
+
+export const AnalyzeResumeResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "name": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "skills": zod.array(zod.string()),
+  "education": zod.array(zod.object({
+  "institution": zod.string(),
+  "degree": zod.string(),
+  "field": zod.string().nullish(),
+  "year": zod.string().nullish()
+})),
+  "experience": zod.array(zod.object({
+  "company": zod.string(),
+  "title": zod.string(),
+  "duration": zod.string().nullish(),
+  "bullets": zod.array(zod.string())
+})),
+  "projects": zod.array(zod.object({
+  "name": zod.string(),
+  "description": zod.string(),
+  "technologies": zod.array(zod.string())
+})),
+  "certifications": zod.array(zod.string()),
+  "completenessScore": zod.number().min(analyzeResumeResponseCompletenessScoreMin).max(analyzeResumeResponseCompletenessScoreMax),
+  "suggestions": zod.array(zod.string()),
+  "analyzedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get stored resume analysis for the current user
+ */
+export const getResumeAnalysisResponseCompletenessScoreMin = 0;
+export const getResumeAnalysisResponseCompletenessScoreMax = 100;
+
+
+
+export const GetResumeAnalysisResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "name": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "phone": zod.string().nullish(),
+  "skills": zod.array(zod.string()),
+  "education": zod.array(zod.object({
+  "institution": zod.string(),
+  "degree": zod.string(),
+  "field": zod.string().nullish(),
+  "year": zod.string().nullish()
+})),
+  "experience": zod.array(zod.object({
+  "company": zod.string(),
+  "title": zod.string(),
+  "duration": zod.string().nullish(),
+  "bullets": zod.array(zod.string())
+})),
+  "projects": zod.array(zod.object({
+  "name": zod.string(),
+  "description": zod.string(),
+  "technologies": zod.array(zod.string())
+})),
+  "certifications": zod.array(zod.string()),
+  "completenessScore": zod.number().min(getResumeAnalysisResponseCompletenessScoreMin).max(getResumeAnalysisResponseCompletenessScoreMax),
+  "suggestions": zod.array(zod.string()),
+  "analyzedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Get dashboard summary for the current user
  */
 export const GetDashboardSummaryResponse = zod.object({

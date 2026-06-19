@@ -80,6 +80,52 @@ export interface Resume {
   uploadedAt: string;
 }
 
+export interface EducationEntry {
+  institution: string;
+  degree: string;
+  /** @nullable */
+  field?: string | null;
+  /** @nullable */
+  year?: string | null;
+}
+
+export interface ExperienceEntry {
+  company: string;
+  title: string;
+  /** @nullable */
+  duration?: string | null;
+  bullets: string[];
+}
+
+export interface ProjectEntry {
+  name: string;
+  description: string;
+  technologies: string[];
+}
+
+export interface ResumeAnalysis {
+  id: number;
+  userId: number;
+  /** @nullable */
+  name?: string | null;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  skills: string[];
+  education: EducationEntry[];
+  experience: ExperienceEntry[];
+  projects: ProjectEntry[];
+  certifications: string[];
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  completenessScore: number;
+  suggestions: string[];
+  analyzedAt: string;
+}
+
 export interface DashboardSummary {
   profileComplete: boolean;
   hasResume: boolean;

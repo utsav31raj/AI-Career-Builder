@@ -221,6 +221,54 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /resume/analyze:
+    post:
+      operationId: analyzeResume
+      tags: [resume]
+      summary: Parse and analyze the uploaded resume PDF
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeAnalysis"
+        "404":
+          description: No resume uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Parsing error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /resume/analysis:
+    get:
+      operationId: getResumeAnalysis
+      tags: [resume]
+      summary: Get stored resume analysis for the current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Stored analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeAnalysis"
+        "404":
+          description: No analysis found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -379,6 +427,93 @@ components:
         originalName:
           type: string
         uploadedAt:
+          type: string
+          format: date-time
+
+    EducationEntry:
+      type: object
+      required: [institution, degree]
+      properties:
+        institution:
+          type: string
+        degree:
+          type: string
+        field:
+          type: ["string", "null"]
+        year:
+          type: ["string", "null"]
+
+    ExperienceEntry:
+      type: object
+      required: [company, title, bullets]
+      properties:
+        company:
+          type: string
+        title:
+          type: string
+        duration:
+          type: ["string", "null"]
+        bullets:
+          type: array
+          items:
+            type: string
+
+    ProjectEntry:
+      type: object
+      required: [name, description, technologies]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        technologies:
+          type: array
+          items:
+            type: string
+
+    ResumeAnalysis:
+      type: object
+      required: [id, userId, skills, education, experience, projects, certifications, completenessScore, suggestions, analyzedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        skills:
+          type: array
+          items:
+            type: string
+        education:
+          type: array
+          items:
+            $ref: "#/components/schemas/EducationEntry"
+        experience:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExperienceEntry"
+        projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectEntry"
+        certifications:
+          type: array
+          items:
+            type: string
+        completenessScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        suggestions:
+          type: array
+          items:
+            type: string
+        analyzedAt:
           type: string
           format: date-time
 

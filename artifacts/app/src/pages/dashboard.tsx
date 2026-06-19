@@ -65,10 +65,8 @@ export default function Dashboard() {
               {summary.profileComplete ? "Complete" : "Incomplete"}
             </div>
             {!summary.profileComplete && (
-              <Link href="/profile">
-                <a className="text-xs text-primary hover:underline flex items-center gap-1">
-                  Complete your profile <CheckCircle2 className="h-3 w-3" />
-                </a>
+              <Link href="/profile" className="text-xs text-primary hover:underline flex items-center gap-1">
+                Complete your profile <CheckCircle2 className="h-3 w-3" />
               </Link>
             )}
           </CardContent>
@@ -88,10 +86,8 @@ export default function Dashboard() {
                 {summary.resumeFilename}
               </p>
             ) : (
-              <Link href="/resume">
-                <a className="text-xs text-primary hover:underline flex items-center gap-1">
-                  Upload resume <FileText className="h-3 w-3" />
-                </a>
+              <Link href="/resume" className="text-xs text-primary hover:underline flex items-center gap-1">
+                Upload resume <FileText className="h-3 w-3" />
               </Link>
             )}
           </CardContent>
@@ -195,9 +191,7 @@ export default function Dashboard() {
             ) : (
               <div className="text-center py-8">
                 <p className="text-sm text-muted-foreground mb-4">No skills added yet.</p>
-                <Link href="/profile">
-                  <a className="text-sm text-primary hover:underline font-medium">Add Skills</a>
-                </Link>
+                <Link href="/profile" className="text-sm text-primary hover:underline font-medium">Add Skills</Link>
               </div>
             )}
           </CardContent>

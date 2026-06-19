@@ -8,11 +8,15 @@
 
 export * from './authResponse';
 export * from './dashboardSummary';
+export * from './educationEntry';
 export * from './errorResponse';
+export * from './experienceEntry';
 export * from './healthStatus';
 export * from './loginInput';
 export * from './profile';
 export * from './profileInput';
+export * from './projectEntry';
 export * from './registerInput';
 export * from './resume';
+export * from './resumeAnalysis';
 export * from './user';

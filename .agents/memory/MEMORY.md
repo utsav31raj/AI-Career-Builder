@@ -1,0 +1,3 @@
+- [pdf-parse esbuild](pdf-parse-esbuild.md) — pdf-parse v2 is ESM-only; must be externalized in esbuild and loaded via createRequire at runtime.
+- [AuthContext queryKey](authcontext-querykey.md) — After codegen, useGetMe requires queryKey: getGetMeQueryKey() in query options or TS fails.
+- [wouter nested anchors](wouter-nested-anchors.md) — wouter's Link already renders an <a>; never wrap it with another <a> element.

@@ -29,6 +29,7 @@ import type {
   ProfileInput,
   RegisterInput,
   Resume,
+  ResumeAnalysis,
   User
 } from './api.schemas';
 
@@ -701,6 +702,153 @@ export function useDownloadResume<TData = Awaited<ReturnType<typeof downloadResu
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getDownloadResumeQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getAnalyzeResumeUrl = () => {
+
+
+
+
+  return `/api/resume/analyze`
+}
+
+/**
+ * @summary Parse and analyze the uploaded resume PDF
+ */
+export const analyzeResume = async ( options?: RequestInit): Promise<ResumeAnalysis> => {
+
+  return customFetch<ResumeAnalysis>(getAnalyzeResumeUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getAnalyzeResumeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeResume>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof analyzeResume>>, TError,void, TContext> => {
+
+const mutationKey = ['analyzeResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyzeResume>>, void> = () => {
+
+
+          return  analyzeResume(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyzeResumeMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeResume>>>
+
+    export type AnalyzeResumeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Parse and analyze the uploaded resume PDF
+ */
+export const useAnalyzeResume = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeResume>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof analyzeResume>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getAnalyzeResumeMutationOptions(options));
+    }
+
+export const getGetResumeAnalysisUrl = () => {
+
+
+
+
+  return `/api/resume/analysis`
+}
+
+/**
+ * @summary Get stored resume analysis for the current user
+ */
+export const getResumeAnalysis = async ( options?: RequestInit): Promise<ResumeAnalysis> => {
+
+  return customFetch<ResumeAnalysis>(getGetResumeAnalysisUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetResumeAnalysisQueryKey = () => {
+    return [
+    `/api/resume/analysis`
+    ] as const;
+    }
+
+
+export const getGetResumeAnalysisQueryOptions = <TData = Awaited<ReturnType<typeof getResumeAnalysis>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getResumeAnalysis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetResumeAnalysisQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getResumeAnalysis>>> = ({ signal }) => getResumeAnalysis({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getResumeAnalysis>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetResumeAnalysisQueryResult = NonNullable<Awaited<ReturnType<typeof getResumeAnalysis>>>
+export type GetResumeAnalysisQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get stored resume analysis for the current user
+ */
+
+export function useGetResumeAnalysis<TData = Awaited<ReturnType<typeof getResumeAnalysis>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getResumeAnalysis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetResumeAnalysisQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
