@@ -7,9 +7,11 @@ export interface FetchedJob {
   remoteStatus: "remote" | "hybrid" | "onsite";
   description: string | null;
   applyUrl: string;
-  source: "greenhouse" | "lever";
+  source: "greenhouse" | "lever" | "workday";
   datePosted: Date | null;
 }
+
+// ─── Company lists ────────────────────────────────────────────────────────────
 
 const GREENHOUSE_COMPANIES: Array<{ slug: string; name: string }> = [
   { slug: "airbnb", name: "Airbnb" },
@@ -43,6 +45,31 @@ const LEVER_COMPANIES: Array<{ slug: string; name: string }> = [
   { slug: "benchling", name: "Benchling" },
 ];
 
+/**
+ * Workday tenants — each company has its own subdomain + site slug.
+ * API: POST https://{tenant}.wd{wdNum}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs
+ * Body: { "limit": 50, "offset": 0 }
+ */
+const WORKDAY_COMPANIES: Array<{
+  name: string;
+  tenant: string;
+  wdNum: number;
+  site: string;
+}> = [
+  { name: "Salesforce", tenant: "salesforce", wdNum: 12, site: "External_Career_Site" },
+  { name: "Cisco", tenant: "cisco", wdNum: 5, site: "External_Career_Site" },
+  { name: "Nvidia", tenant: "nvidia", wdNum: 5, site: "Explore_NVIDIA_Opportunities" },
+  { name: "Intuit", tenant: "intuit", wdNum: 9, site: "External_Career_Site" },
+  { name: "Adobe", tenant: "adobe", wdNum: 5, site: "External" },
+  { name: "ServiceNow", tenant: "servicenow", wdNum: 5, site: "External_Career_Site" },
+  { name: "Lyft", tenant: "lyft", wdNum: 1, site: "Lyft" },
+  { name: "Uber", tenant: "uber", wdNum: 5, site: "Uber_External_Career_Site" },
+  { name: "Palo Alto Networks", tenant: "paloaltonetworks", wdNum: 1, site: "External" },
+  { name: "Workday", tenant: "workday", wdNum: 5, site: "External" },
+];
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
 function detectRemoteStatus(
   location: string | null,
   extra: string | null = ""
@@ -53,6 +80,33 @@ function detectRemoteStatus(
   return "onsite";
 }
 
+/**
+ * Parse Workday's "Posted X Days Ago" string into a Date.
+ * Examples: "Posted Today", "Posted Yesterday", "Posted 5 Days Ago", "Posted 30+ Days Ago"
+ */
+function parseWorkdayPostedOn(postedOn: string | undefined): Date | null {
+  if (!postedOn) return null;
+  const s = postedOn.toLowerCase();
+  const now = new Date();
+  if (s.includes("today")) return now;
+  if (s.includes("yesterday")) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - 1);
+    return d;
+  }
+  // "Posted 30+ Days Ago" — treat the number before "+" or " days"
+  const match = s.match(/(\d+)\+?\s+days?\s+ago/);
+  if (match) {
+    const days = parseInt(match[1], 10);
+    const d = new Date(now);
+    d.setDate(d.getDate() - days);
+    return d;
+  }
+  return null;
+}
+
+// ─── Greenhouse ───────────────────────────────────────────────────────────────
+
 interface GreenhouseJob {
   id: number;
   title: string;
@@ -60,16 +114,6 @@ interface GreenhouseJob {
   location: { name: string };
   absolute_url: string;
   content?: string;
-}
-
-interface LeverJob {
-  id: string;
-  text: string;
-  createdAt: number;
-  categories: { location?: string; commitment?: string; team?: string };
-  hostedUrl: string;
-  descriptionPlain?: string;
-  description?: string;
 }
 
 async function fetchGreenhouseJobs(
@@ -81,9 +125,7 @@ async function fetchGreenhouseJobs(
     signal: AbortSignal.timeout(12000),
     headers: { "User-Agent": "CareerHub/1.0" },
   });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const data = (await response.json()) as { jobs: GreenhouseJob[] };
   return (data.jobs ?? []).map((job) => ({
     externalId: `greenhouse_${job.id}`,
@@ -99,6 +141,18 @@ async function fetchGreenhouseJobs(
   }));
 }
 
+// ─── Lever ────────────────────────────────────────────────────────────────────
+
+interface LeverJob {
+  id: string;
+  text: string;
+  createdAt: number;
+  categories: { location?: string; commitment?: string; team?: string };
+  hostedUrl: string;
+  descriptionPlain?: string;
+  description?: string;
+}
+
 async function fetchLeverJobs(
   slug: string,
   companyName: string
@@ -108,9 +162,7 @@ async function fetchLeverJobs(
     signal: AbortSignal.timeout(12000),
     headers: { "User-Agent": "CareerHub/1.0" },
   });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const data = (await response.json()) as LeverJob[];
   return (Array.isArray(data) ? data : []).map((job) => ({
     externalId: `lever_${job.id}`,
@@ -125,6 +177,78 @@ async function fetchLeverJobs(
     datePosted: job.createdAt ? new Date(job.createdAt) : null,
   }));
 }
+
+// ─── Workday ──────────────────────────────────────────────────────────────────
+
+interface WorkdayJobPosting {
+  title: string;
+  locationsText?: string;
+  externalPath?: string;
+  postedOn?: string;
+  reqId?: string;
+  bulletFields?: string[];
+  jobFamilyGroup?: string;
+  jobFamily?: string;
+}
+
+interface WorkdayResponse {
+  total: number;
+  jobPostings: WorkdayJobPosting[];
+}
+
+async function fetchWorkdayJobs(
+  tenant: string,
+  wdNum: number,
+  site: string,
+  companyName: string
+): Promise<FetchedJob[]> {
+  const domain = `${tenant}.wd${wdNum}.myworkdayjobs.com`;
+  const apiUrl = `https://${domain}/wday/cxs/${tenant}/${site}/jobs`;
+
+  const response = await fetch(apiUrl, {
+    method: "POST",
+    signal: AbortSignal.timeout(15000),
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "User-Agent": "CareerHub/1.0",
+    },
+    body: JSON.stringify({ limit: 50, offset: 0, searchText: "" }),
+  });
+
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+  const data = (await response.json()) as WorkdayResponse;
+  const postings = data.jobPostings ?? [];
+
+  return postings.map((job) => {
+    // Build apply URL from the externalPath
+    const applyUrl = job.externalPath
+      ? `https://${domain}/en-US/${site}${job.externalPath}`
+      : `https://${domain}/en-US/${site}/jobs`;
+
+    // Use reqId as the stable unique ID; fall back to a hash of the path
+    const uniqueKey = job.reqId ?? job.externalPath ?? job.title;
+    const externalId = `workday_${tenant}_${uniqueKey.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+
+    return {
+      externalId,
+      companyName,
+      jobTitle: job.title,
+      location: job.locationsText ?? null,
+      employmentType: null,
+      remoteStatus: detectRemoteStatus(job.locationsText ?? null, job.title),
+      description: job.bulletFields?.length
+        ? `<ul>${job.bulletFields.map((b) => `<li>${b}</li>`).join("")}</ul>`
+        : null,
+      applyUrl,
+      source: "workday" as const,
+      datePosted: parseWorkdayPostedOn(job.postedOn),
+    };
+  });
+}
+
+// ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function fetchAllJobs(): Promise<{
   jobs: FetchedJob[];
@@ -146,6 +270,13 @@ export async function fetchAllJobs(): Promise<{
         .then((j) => jobs.push(...j))
         .catch((err) =>
           errors.push(`Lever/${name}: ${err instanceof Error ? err.message : String(err)}`)
+        )
+    ),
+    ...WORKDAY_COMPANIES.map(({ name, tenant, wdNum, site }) =>
+      fetchWorkdayJobs(tenant, wdNum, site, name)
+        .then((j) => jobs.push(...j))
+        .catch((err) =>
+          errors.push(`Workday/${name}: ${err instanceof Error ? err.message : String(err)}`)
         )
     ),
   ];

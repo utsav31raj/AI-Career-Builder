@@ -42,10 +42,16 @@ function remoteStatusBadge(status: string | null | undefined) {
   );
 }
 
+const SOURCE_LABELS: Record<string, string> = {
+  greenhouse: "Greenhouse",
+  lever: "Lever",
+  workday: "Workday",
+};
+
 function sourceBadge(source: string) {
   return (
-    <Badge variant="outline" className="text-xs capitalize shrink-0">
-      {source}
+    <Badge variant="outline" className="text-xs shrink-0">
+      {SOURCE_LABELS[source] ?? source}
     </Badge>
   );
 }
@@ -187,7 +193,7 @@ export default function Jobs() {
   const [location, setLocation] = useState("");
   const [company, setCompany] = useState("");
   const [remoteFilter, setRemoteFilter] = useState<RemoteFilter>("all");
-  const [sourceFilter, setSourceFilter] = useState<"" | "greenhouse" | "lever">("");
+  const [sourceFilter, setSourceFilter] = useState<"" | "greenhouse" | "lever" | "workday">("");
   const [page, setPage] = useState(1);
   const [viewMode, setViewMode] = useState<ViewMode>("all");
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
@@ -372,13 +378,18 @@ export default function Jobs() {
                 <div>
                   <label className="text-xs font-medium text-muted-foreground mb-1 block">Source</label>
                   <div className="flex gap-1 flex-wrap">
-                    {(["", "greenhouse", "lever"] as const).map((s) => (
+                    {([
+                      { value: "", label: "Any" },
+                      { value: "greenhouse", label: "Greenhouse" },
+                      { value: "lever", label: "Lever" },
+                      { value: "workday", label: "Workday" },
+                    ] as const).map(({ value, label }) => (
                       <button
-                        key={s}
-                        onClick={() => { setSourceFilter(s); setPage(1); }}
-                        className={`px-2 py-0.5 rounded text-xs transition-colors capitalize ${sourceFilter === s ? "bg-primary text-primary-foreground" : "bg-background border hover:bg-accent"}`}
+                        key={value}
+                        onClick={() => { setSourceFilter(value as "" | "greenhouse" | "lever" | "workday"); setPage(1); }}
+                        className={`px-2 py-0.5 rounded text-xs transition-colors ${sourceFilter === value ? "bg-primary text-primary-foreground" : "bg-background border hover:bg-accent"}`}
                       >
-                        {s === "" ? "Any" : s}
+                        {label}
                       </button>
                     ))}
                   </div>
