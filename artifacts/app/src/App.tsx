@@ -12,6 +12,7 @@ import Dashboard from "@/pages/dashboard";
 import Profile from "@/pages/profile";
 import Resume from "@/pages/resume";
 import Analysis from "@/pages/analysis";
+import Jobs from "@/pages/jobs";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +44,12 @@ function Router() {
       <Route path="/analysis">
         <ProtectedRoute>
           <Analysis />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/jobs">
+        <ProtectedRoute>
+          <Jobs />
         </ProtectedRoute>
       </Route>
 

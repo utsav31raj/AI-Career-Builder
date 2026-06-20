@@ -218,6 +218,126 @@ export const GetResumeAnalysisResponse = zod.object({
 
 
 /**
+ * @summary Search and filter jobs with pagination
+ */
+export const getJobsQueryPageDefault = 1;
+export const getJobsQueryLimitDefault = 20;
+
+export const GetJobsQueryParams = zod.object({
+  "keyword": zod.coerce.string().optional(),
+  "location": zod.coerce.string().optional(),
+  "remoteStatus": zod.coerce.string().optional(),
+  "company": zod.coerce.string().optional(),
+  "source": zod.coerce.string().optional(),
+  "page": zod.coerce.number().default(getJobsQueryPageDefault),
+  "limit": zod.coerce.number().default(getJobsQueryLimitDefault)
+})
+
+export const GetJobsResponse = zod.object({
+  "jobs": zod.array(zod.object({
+  "id": zod.number(),
+  "externalId": zod.string(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "location": zod.string().nullish(),
+  "employmentType": zod.string().nullish(),
+  "remoteStatus": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "applyUrl": zod.string(),
+  "source": zod.string(),
+  "datePosted": zod.coerce.date().nullish(),
+  "dateCollected": zod.coerce.date(),
+  "isBookmarked": zod.boolean()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number(),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Get user bookmarked jobs
+ */
+export const GetBookmarkedJobsResponse = zod.object({
+  "jobs": zod.array(zod.object({
+  "id": zod.number(),
+  "externalId": zod.string(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "location": zod.string().nullish(),
+  "employmentType": zod.string().nullish(),
+  "remoteStatus": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "applyUrl": zod.string(),
+  "source": zod.string(),
+  "datePosted": zod.coerce.date().nullish(),
+  "dateCollected": zod.coerce.date(),
+  "isBookmarked": zod.boolean()
+}))
+})
+
+
+/**
+ * @summary Fetch and store jobs from Greenhouse and Lever
+ */
+export const FetchJobsResponse = zod.object({
+  "fetched": zod.number(),
+  "added": zod.number(),
+  "updated": zod.number(),
+  "errors": zod.array(zod.string()).optional()
+})
+
+
+/**
+ * @summary Get job details
+ */
+export const GetJobParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetJobResponse = zod.object({
+  "id": zod.number(),
+  "externalId": zod.string(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "location": zod.string().nullish(),
+  "employmentType": zod.string().nullish(),
+  "remoteStatus": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "applyUrl": zod.string(),
+  "source": zod.string(),
+  "datePosted": zod.coerce.date().nullish(),
+  "dateCollected": zod.coerce.date(),
+  "isBookmarked": zod.boolean()
+})
+
+
+/**
+ * @summary Bookmark a job
+ */
+export const BookmarkJobParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const BookmarkJobResponse = zod.object({
+  "bookmarked": zod.boolean()
+})
+
+
+/**
+ * @summary Remove job bookmark
+ */
+export const RemoveBookmarkParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const RemoveBookmarkResponse = zod.object({
+  "bookmarked": zod.boolean()
+})
+
+
+/**
  * @summary Get dashboard summary for the current user
  */
 export const GetDashboardSummaryResponse = zod.object({

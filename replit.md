@@ -42,6 +42,8 @@ A personal hub for job seekers to manage their professional profile, resume, and
 - `profiles` — id, user_id (FK), name, email, phone, linkedin_url, github_url, portfolio_url, location, graduation_year, skills (text[]), updated_at
 - `resumes` — id, user_id (FK), filename (server filename), original_name, uploaded_at
 - `resume_analyses` — id, user_id (FK unique), extracted_text, name, email, phone, skills (text[]), education (jsonb), experience (jsonb), projects (jsonb), certifications (text[]), completeness_score, suggestions (text[]), analyzed_at
+- `jobs` — id, external_id (unique), company_name, job_title, location, employment_type, remote_status, description, apply_url, source, date_posted, date_collected, is_active
+- `job_bookmarks` — id, user_id (FK), job_id (FK), bookmarked_at (unique compound index on user_id+job_id)
 
 ## Architecture decisions
 
@@ -69,11 +71,24 @@ A personal hub for job seekers to manage their professional profile, resume, and
 - Improvement suggestions based on missing/thin sections
 - Resume Analysis page (`/analysis`) in the sidebar with animated score ring, section cards, and suggestions panel
 
+## Product (Milestone 3 — Job Discovery Engine)
+
+- Greenhouse integration: fetches jobs from public Greenhouse boards for 16 companies
+- Lever integration: fetches jobs from public Lever boards for 10 companies
+- `POST /api/jobs/fetch` — fetches all companies in parallel, upserts into `jobs` table
+- `GET /api/jobs` — search/filter (keyword, location, remoteStatus, company, source) + pagination
+- `GET /api/jobs/bookmarks` — user's saved jobs
+- `GET /api/jobs/:id` — single job detail with isBookmarked
+- `POST /api/jobs/:id/bookmark` / `DELETE /api/jobs/:id/bookmark` — bookmark toggle
+- Jobs page (`/jobs`) with search, filter panel, job cards grid, detail dialog, pagination
+- Bookmarks view toggle on the Jobs page
+- Remote status auto-detection from location strings (remote/hybrid/onsite)
+
 ## Milestone Roadmap
 
 - **Milestone 1** (complete): Auth, profile management, resume upload, dashboard
 - **Milestone 2** (complete): Resume PDF parsing, structured data extraction, completeness scoring, analysis page
-- **Milestone 3** (future): Job scraping, job tracking board
+- **Milestone 3** (complete): Job discovery — Greenhouse + Lever integration, job DB, bookmarking, filtering, pagination
 - **Milestone 4** (future): AI scoring / cover letter generation
 
 ## User preferences
@@ -81,6 +96,14 @@ A personal hub for job seekers to manage their professional profile, resume, and
 - Node.js/Express backend (not FastAPI/Python)
 - Modular architecture for adding AI scoring and automation later
 - No paid AI services — open-source / rule-based parsing only
+
+## Gotchas for Job Discovery
+
+- Job routes ordering matters: `/jobs/bookmarks` and `/jobs/fetch` MUST be registered before `/jobs/:id` in Express
+- `req.params.id` from Express typed as `string | string[]` in some versions — use `req.params["id"] as string`
+- Greenhouse API: `https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true`; Lever: `https://api.lever.co/v0/postings/{slug}?mode=json`
+- Remote status is auto-detected from location strings; "remote"/"anywhere"/"wfh" → remote, "hybrid" → hybrid, else → onsite
+- Job descriptions from Greenhouse are raw HTML — rendered with `dangerouslySetInnerHTML` in the detail dialog
 
 ## Gotchas
 

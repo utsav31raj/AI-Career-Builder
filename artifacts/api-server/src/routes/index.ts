@@ -5,6 +5,7 @@ import profileRouter from "./profile";
 import resumeRouter from "./resume";
 import resumeAnalysisRouter from "./resumeAnalysis";
 import dashboardRouter from "./dashboard";
+import jobsRouter from "./jobs";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(profileRouter);
 router.use(resumeRouter);
 router.use(resumeAnalysisRouter);
 router.use(dashboardRouter);
+router.use(jobsRouter);
 
 export default router;

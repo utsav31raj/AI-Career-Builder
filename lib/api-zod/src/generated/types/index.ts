@@ -7,11 +7,17 @@
  */
 
 export * from './authResponse';
+export * from './bookmarkedJobsResponse';
+export * from './bookmarkResponse';
 export * from './dashboardSummary';
 export * from './educationEntry';
 export * from './errorResponse';
 export * from './experienceEntry';
+export * from './fetchJobsResult';
+export * from './getJobsParams';
 export * from './healthStatus';
+export * from './job';
+export * from './jobsPage';
 export * from './loginInput';
 export * from './profile';
 export * from './profileInput';

@@ -21,9 +21,15 @@ import type {
 
 import type {
   AuthResponse,
+  BookmarkResponse,
+  BookmarkedJobsResponse,
   DashboardSummary,
   ErrorResponse,
+  FetchJobsResult,
+  GetJobsParams,
   HealthStatus,
+  Job,
+  JobsPage,
   LoginInput,
   Profile,
   ProfileInput,
@@ -860,6 +866,454 @@ export function useGetResumeAnalysis<TData = Awaited<ReturnType<typeof getResume
 
 
 
+
+export const getGetJobsUrl = (params?: GetJobsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/jobs?${stringifiedParams}` : `/api/jobs`
+}
+
+/**
+ * @summary Search and filter jobs with pagination
+ */
+export const getJobs = async (params?: GetJobsParams, options?: RequestInit): Promise<JobsPage> => {
+
+  return customFetch<JobsPage>(getGetJobsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJobsQueryKey = (params?: GetJobsParams,) => {
+    return [
+    `/api/jobs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetJobsQueryOptions = <TData = Awaited<ReturnType<typeof getJobs>>, TError = ErrorType<unknown>>(params?: GetJobsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJobsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJobs>>> = ({ signal }) => getJobs(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJobs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJobsQueryResult = NonNullable<Awaited<ReturnType<typeof getJobs>>>
+export type GetJobsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Search and filter jobs with pagination
+ */
+
+export function useGetJobs<TData = Awaited<ReturnType<typeof getJobs>>, TError = ErrorType<unknown>>(
+ params?: GetJobsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJobsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetBookmarkedJobsUrl = () => {
+
+
+
+
+  return `/api/jobs/bookmarks`
+}
+
+/**
+ * @summary Get user bookmarked jobs
+ */
+export const getBookmarkedJobs = async ( options?: RequestInit): Promise<BookmarkedJobsResponse> => {
+
+  return customFetch<BookmarkedJobsResponse>(getGetBookmarkedJobsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBookmarkedJobsQueryKey = () => {
+    return [
+    `/api/jobs/bookmarks`
+    ] as const;
+    }
+
+
+export const getGetBookmarkedJobsQueryOptions = <TData = Awaited<ReturnType<typeof getBookmarkedJobs>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBookmarkedJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBookmarkedJobsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBookmarkedJobs>>> = ({ signal }) => getBookmarkedJobs({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBookmarkedJobs>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetBookmarkedJobsQueryResult = NonNullable<Awaited<ReturnType<typeof getBookmarkedJobs>>>
+export type GetBookmarkedJobsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get user bookmarked jobs
+ */
+
+export function useGetBookmarkedJobs<TData = Awaited<ReturnType<typeof getBookmarkedJobs>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBookmarkedJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetBookmarkedJobsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getFetchJobsUrl = () => {
+
+
+
+
+  return `/api/jobs/fetch`
+}
+
+/**
+ * @summary Fetch and store jobs from Greenhouse and Lever
+ */
+export const fetchJobs = async ( options?: RequestInit): Promise<FetchJobsResult> => {
+
+  return customFetch<FetchJobsResult>(getFetchJobsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getFetchJobsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fetchJobs>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof fetchJobs>>, TError,void, TContext> => {
+
+const mutationKey = ['fetchJobs'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fetchJobs>>, void> = () => {
+
+
+          return  fetchJobs(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FetchJobsMutationResult = NonNullable<Awaited<ReturnType<typeof fetchJobs>>>
+
+    export type FetchJobsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Fetch and store jobs from Greenhouse and Lever
+ */
+export const useFetchJobs = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fetchJobs>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof fetchJobs>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getFetchJobsMutationOptions(options));
+    }
+
+export const getGetJobUrl = (id: number,) => {
+
+
+
+
+  return `/api/jobs/${id}`
+}
+
+/**
+ * @summary Get job details
+ */
+export const getJob = async (id: number, options?: RequestInit): Promise<Job> => {
+
+  return customFetch<Job>(getGetJobUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJobQueryKey = (id: number,) => {
+    return [
+    `/api/jobs/${id}`
+    ] as const;
+    }
+
+
+export const getGetJobQueryOptions = <TData = Awaited<ReturnType<typeof getJob>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJobQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJob>>> = ({ signal }) => getJob(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJob>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJobQueryResult = NonNullable<Awaited<ReturnType<typeof getJob>>>
+export type GetJobQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get job details
+ */
+
+export function useGetJob<TData = Awaited<ReturnType<typeof getJob>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJob>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJobQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getBookmarkJobUrl = (id: number,) => {
+
+
+
+
+  return `/api/jobs/${id}/bookmark`
+}
+
+/**
+ * @summary Bookmark a job
+ */
+export const bookmarkJob = async (id: number, options?: RequestInit): Promise<BookmarkResponse> => {
+
+  return customFetch<BookmarkResponse>(getBookmarkJobUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getBookmarkJobMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bookmarkJob>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bookmarkJob>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['bookmarkJob'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bookmarkJob>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  bookmarkJob(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BookmarkJobMutationResult = NonNullable<Awaited<ReturnType<typeof bookmarkJob>>>
+
+    export type BookmarkJobMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Bookmark a job
+ */
+export const useBookmarkJob = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bookmarkJob>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bookmarkJob>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getBookmarkJobMutationOptions(options));
+    }
+
+export const getRemoveBookmarkUrl = (id: number,) => {
+
+
+
+
+  return `/api/jobs/${id}/bookmark`
+}
+
+/**
+ * @summary Remove job bookmark
+ */
+export const removeBookmark = async (id: number, options?: RequestInit): Promise<BookmarkResponse> => {
+
+  return customFetch<BookmarkResponse>(getRemoveBookmarkUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getRemoveBookmarkMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeBookmark>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeBookmark>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['removeBookmark'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeBookmark>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  removeBookmark(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveBookmarkMutationResult = NonNullable<Awaited<ReturnType<typeof removeBookmark>>>
+
+    export type RemoveBookmarkMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Remove job bookmark
+ */
+export const useRemoveBookmark = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeBookmark>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof removeBookmark>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getRemoveBookmarkMutationOptions(options));
+    }
 
 export const getGetDashboardSummaryUrl = () => {
 

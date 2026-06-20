@@ -80,6 +80,50 @@ export interface Resume {
   uploadedAt: string;
 }
 
+export interface Job {
+  id: number;
+  externalId: string;
+  companyName: string;
+  jobTitle: string;
+  /** @nullable */
+  location?: string | null;
+  /** @nullable */
+  employmentType?: string | null;
+  /** @nullable */
+  remoteStatus?: string | null;
+  /** @nullable */
+  description?: string | null;
+  applyUrl: string;
+  source: string;
+  /** @nullable */
+  datePosted?: string | null;
+  dateCollected: string;
+  isBookmarked: boolean;
+}
+
+export interface JobsPage {
+  jobs: Job[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+export interface BookmarkedJobsResponse {
+  jobs: Job[];
+}
+
+export interface FetchJobsResult {
+  fetched: number;
+  added: number;
+  updated: number;
+  errors?: string[];
+}
+
+export interface BookmarkResponse {
+  bookmarked: boolean;
+}
+
 export interface EducationEntry {
   institution: string;
   degree: string;
@@ -148,4 +192,14 @@ export interface DashboardSummary {
   phone?: string | null;
   skills?: string[];
 }
+
+export type GetJobsParams = {
+keyword?: string;
+location?: string;
+remoteStatus?: string;
+company?: string;
+source?: string;
+page?: number;
+limit?: number;
+};
 

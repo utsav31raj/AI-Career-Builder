@@ -1,3 +1,5 @@
 - [pdf-parse esbuild](pdf-parse-esbuild.md) — pdf-parse v2 is ESM-only; must be externalized in esbuild and loaded via createRequire at runtime.
 - [AuthContext queryKey](authcontext-querykey.md) — After codegen, useGetMe requires queryKey: getGetMeQueryKey() in query options or TS fails.
 - [wouter nested anchors](wouter-nested-anchors.md) — wouter's Link already renders an <a>; never wrap it with another <a> element.
+- [Express jobs route ordering](express-route-ordering.md) — Specific routes (/jobs/bookmarks, /jobs/fetch) must be registered BEFORE param routes (/jobs/:id) in Express.
+- [Express req.params TS cast](express-params-cast.md) — req.params["id"] needs `as string` cast in strict TS; req.query values need explicit casts too.
