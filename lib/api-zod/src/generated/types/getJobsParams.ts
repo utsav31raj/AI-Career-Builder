@@ -5,6 +5,8 @@
  * AI Job Application Assistant API
  * OpenAPI spec version: 0.1.0
  */
+import type { GetJobsSortBy } from './getJobsSortBy';
+import type { GetJobsSortDir } from './getJobsSortDir';
 
 export type GetJobsParams = {
 keyword?: string;
@@ -14,4 +16,6 @@ company?: string;
 source?: string;
 page?: number;
 limit?: number;
+sortBy?: GetJobsSortBy;
+sortDir?: GetJobsSortDir;
 };

@@ -25,4 +25,6 @@ export interface Job {
   datePosted?: Date | null;
   dateCollected: Date;
   isBookmarked: boolean;
+  /** @nullable */
+  matchScore?: number | null;
 }

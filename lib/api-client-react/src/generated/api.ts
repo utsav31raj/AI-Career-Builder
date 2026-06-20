@@ -23,20 +23,25 @@ import type {
   AuthResponse,
   BookmarkResponse,
   BookmarkedJobsResponse,
+  ComputeMatchesResult,
   DashboardSummary,
   ErrorResponse,
   FetchJobsResult,
   GetJobsParams,
+  GetUserMatchesParams,
   HealthStatus,
   Job,
+  JobMatchResult,
   JobsPage,
   LoginInput,
+  MatchSummary,
   Profile,
   ProfileInput,
   RegisterInput,
   Resume,
   ResumeAnalysis,
-  User
+  User,
+  UserMatchesPage
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1098,6 +1103,237 @@ export const useFetchJobs = <TError = ErrorType<unknown>,
       return useMutation(getFetchJobsMutationOptions(options));
     }
 
+export const getGetUserMatchesUrl = (params?: GetUserMatchesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/jobs/matches?${stringifiedParams}` : `/api/jobs/matches`
+}
+
+/**
+ * @summary Get all computed matches for the current user
+ */
+export const getUserMatches = async (params?: GetUserMatchesParams, options?: RequestInit): Promise<UserMatchesPage> => {
+
+  return customFetch<UserMatchesPage>(getGetUserMatchesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetUserMatchesQueryKey = (params?: GetUserMatchesParams,) => {
+    return [
+    `/api/jobs/matches`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetUserMatchesQueryOptions = <TData = Awaited<ReturnType<typeof getUserMatches>>, TError = ErrorType<unknown>>(params?: GetUserMatchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserMatches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUserMatchesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserMatches>>> = ({ signal }) => getUserMatches(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserMatches>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetUserMatchesQueryResult = NonNullable<Awaited<ReturnType<typeof getUserMatches>>>
+export type GetUserMatchesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get all computed matches for the current user
+ */
+
+export function useGetUserMatches<TData = Awaited<ReturnType<typeof getUserMatches>>, TError = ErrorType<unknown>>(
+ params?: GetUserMatchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUserMatches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetUserMatchesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetMatchSummaryUrl = () => {
+
+
+
+
+  return `/api/jobs/matches/summary`
+}
+
+/**
+ * @summary Get match counts by tier (top/medium/low)
+ */
+export const getMatchSummary = async ( options?: RequestInit): Promise<MatchSummary> => {
+
+  return customFetch<MatchSummary>(getGetMatchSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMatchSummaryQueryKey = () => {
+    return [
+    `/api/jobs/matches/summary`
+    ] as const;
+    }
+
+
+export const getGetMatchSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getMatchSummary>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMatchSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMatchSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMatchSummary>>> = ({ signal }) => getMatchSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMatchSummary>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMatchSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getMatchSummary>>>
+export type GetMatchSummaryQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get match counts by tier (top/medium/low)
+ */
+
+export function useGetMatchSummary<TData = Awaited<ReturnType<typeof getMatchSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMatchSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMatchSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getComputeAllMatchesUrl = () => {
+
+
+
+
+  return `/api/jobs/match-all`
+}
+
+/**
+ * @summary Compute match scores for all jobs (uses cache)
+ */
+export const computeAllMatches = async ( options?: RequestInit): Promise<ComputeMatchesResult> => {
+
+  return customFetch<ComputeMatchesResult>(getComputeAllMatchesUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getComputeAllMatchesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof computeAllMatches>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof computeAllMatches>>, TError,void, TContext> => {
+
+const mutationKey = ['computeAllMatches'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof computeAllMatches>>, void> = () => {
+
+
+          return  computeAllMatches(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ComputeAllMatchesMutationResult = NonNullable<Awaited<ReturnType<typeof computeAllMatches>>>
+
+    export type ComputeAllMatchesMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Compute match scores for all jobs (uses cache)
+ */
+export const useComputeAllMatches = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof computeAllMatches>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof computeAllMatches>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getComputeAllMatchesMutationOptions(options));
+    }
+
 export const getGetJobUrl = (id: number,) => {
 
 
@@ -1174,6 +1410,153 @@ export function useGetJob<TData = Awaited<ReturnType<typeof getJob>>, TError = E
 
 
 
+
+export const getGetJobMatchUrl = (id: number,) => {
+
+
+
+
+  return `/api/jobs/${id}/match`
+}
+
+/**
+ * @summary Get cached match result for a specific job
+ */
+export const getJobMatch = async (id: number, options?: RequestInit): Promise<JobMatchResult> => {
+
+  return customFetch<JobMatchResult>(getGetJobMatchUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetJobMatchQueryKey = (id: number,) => {
+    return [
+    `/api/jobs/${id}/match`
+    ] as const;
+    }
+
+
+export const getGetJobMatchQueryOptions = <TData = Awaited<ReturnType<typeof getJobMatch>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJobMatch>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetJobMatchQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getJobMatch>>> = ({ signal }) => getJobMatch(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getJobMatch>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetJobMatchQueryResult = NonNullable<Awaited<ReturnType<typeof getJobMatch>>>
+export type GetJobMatchQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get cached match result for a specific job
+ */
+
+export function useGetJobMatch<TData = Awaited<ReturnType<typeof getJobMatch>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getJobMatch>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetJobMatchQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getComputeJobMatchUrl = (id: number,) => {
+
+
+
+
+  return `/api/jobs/${id}/match`
+}
+
+/**
+ * @summary Compute (or refresh) match score for a specific job
+ */
+export const computeJobMatch = async (id: number, options?: RequestInit): Promise<JobMatchResult> => {
+
+  return customFetch<JobMatchResult>(getComputeJobMatchUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getComputeJobMatchMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof computeJobMatch>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof computeJobMatch>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['computeJobMatch'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof computeJobMatch>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  computeJobMatch(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ComputeJobMatchMutationResult = NonNullable<Awaited<ReturnType<typeof computeJobMatch>>>
+
+    export type ComputeJobMatchMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Compute (or refresh) match score for a specific job
+ */
+export const useComputeJobMatch = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof computeJobMatch>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof computeJobMatch>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getComputeJobMatchMutationOptions(options));
+    }
 
 export const getBookmarkJobUrl = (id: number,) => {
 

@@ -230,7 +230,9 @@ export const GetJobsQueryParams = zod.object({
   "company": zod.coerce.string().optional(),
   "source": zod.coerce.string().optional(),
   "page": zod.coerce.number().default(getJobsQueryPageDefault),
-  "limit": zod.coerce.number().default(getJobsQueryLimitDefault)
+  "limit": zod.coerce.number().default(getJobsQueryLimitDefault),
+  "sortBy": zod.enum(['dateCollected', 'matchScore']).optional(),
+  "sortDir": zod.enum(['asc', 'desc']).optional()
 })
 
 export const GetJobsResponse = zod.object({
@@ -247,7 +249,8 @@ export const GetJobsResponse = zod.object({
   "source": zod.string(),
   "datePosted": zod.coerce.date().nullish(),
   "dateCollected": zod.coerce.date(),
-  "isBookmarked": zod.boolean()
+  "isBookmarked": zod.boolean(),
+  "matchScore": zod.number().nullish()
 })),
   "total": zod.number(),
   "page": zod.number(),
@@ -273,7 +276,8 @@ export const GetBookmarkedJobsResponse = zod.object({
   "source": zod.string(),
   "datePosted": zod.coerce.date().nullish(),
   "dateCollected": zod.coerce.date(),
-  "isBookmarked": zod.boolean()
+  "isBookmarked": zod.boolean(),
+  "matchScore": zod.number().nullish()
 }))
 })
 
@@ -286,6 +290,89 @@ export const FetchJobsResponse = zod.object({
   "added": zod.number(),
   "updated": zod.number(),
   "errors": zod.array(zod.string()).optional()
+})
+
+
+/**
+ * @summary Get all computed matches for the current user
+ */
+export const getUserMatchesQueryPageDefault = 1;
+export const getUserMatchesQueryLimitDefault = 20;
+
+export const GetUserMatchesQueryParams = zod.object({
+  "sortDir": zod.enum(['asc', 'desc']).optional(),
+  "page": zod.coerce.number().default(getUserMatchesQueryPageDefault),
+  "limit": zod.coerce.number().default(getUserMatchesQueryLimitDefault)
+})
+
+export const getUserMatchesResponseMatchesItemTotalScoreMin = 0;
+export const getUserMatchesResponseMatchesItemTotalScoreMax = 100;
+
+
+
+export const GetUserMatchesResponse = zod.object({
+  "matches": zod.array(zod.object({
+  "id": zod.number(),
+  "jobId": zod.number(),
+  "totalScore": zod.number().min(getUserMatchesResponseMatchesItemTotalScoreMin).max(getUserMatchesResponseMatchesItemTotalScoreMax),
+  "skillsScore": zod.number(),
+  "techScore": zod.number(),
+  "experienceScore": zod.number(),
+  "educationScore": zod.number(),
+  "keywordScore": zod.number(),
+  "matchedSkills": zod.array(zod.string()),
+  "matchedTech": zod.array(zod.string()),
+  "matchedKeywords": zod.array(zod.string()),
+  "missingSkills": zod.array(zod.string()),
+  "missingTech": zod.array(zod.string()),
+  "missingKeywords": zod.array(zod.string()),
+  "strengths": zod.array(zod.string()),
+  "weaknesses": zod.array(zod.string()),
+  "recommendations": zod.array(zod.string()),
+  "calculatedAt": zod.coerce.date(),
+  "job": zod.object({
+  "id": zod.number(),
+  "externalId": zod.string(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "location": zod.string().nullish(),
+  "employmentType": zod.string().nullish(),
+  "remoteStatus": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "applyUrl": zod.string(),
+  "source": zod.string(),
+  "datePosted": zod.coerce.date().nullish(),
+  "dateCollected": zod.coerce.date(),
+  "isBookmarked": zod.boolean(),
+  "matchScore": zod.number().nullish()
+})
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number(),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Get match counts by tier (top/medium/low)
+ */
+export const GetMatchSummaryResponse = zod.object({
+  "top": zod.number(),
+  "medium": zod.number(),
+  "low": zod.number(),
+  "total": zod.number(),
+  "averageScore": zod.number()
+})
+
+
+/**
+ * @summary Compute match scores for all jobs (uses cache)
+ */
+export const ComputeAllMatchesResponse = zod.object({
+  "matched": zod.number(),
+  "skipped": zod.number(),
+  "errors": zod.array(zod.string())
 })
 
 
@@ -309,7 +396,108 @@ export const GetJobResponse = zod.object({
   "source": zod.string(),
   "datePosted": zod.coerce.date().nullish(),
   "dateCollected": zod.coerce.date(),
-  "isBookmarked": zod.boolean()
+  "isBookmarked": zod.boolean(),
+  "matchScore": zod.number().nullish()
+})
+
+
+/**
+ * @summary Get cached match result for a specific job
+ */
+export const GetJobMatchParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const getJobMatchResponseTotalScoreMin = 0;
+export const getJobMatchResponseTotalScoreMax = 100;
+
+
+
+export const GetJobMatchResponse = zod.object({
+  "id": zod.number(),
+  "jobId": zod.number(),
+  "totalScore": zod.number().min(getJobMatchResponseTotalScoreMin).max(getJobMatchResponseTotalScoreMax),
+  "skillsScore": zod.number(),
+  "techScore": zod.number(),
+  "experienceScore": zod.number(),
+  "educationScore": zod.number(),
+  "keywordScore": zod.number(),
+  "matchedSkills": zod.array(zod.string()),
+  "matchedTech": zod.array(zod.string()),
+  "matchedKeywords": zod.array(zod.string()),
+  "missingSkills": zod.array(zod.string()),
+  "missingTech": zod.array(zod.string()),
+  "missingKeywords": zod.array(zod.string()),
+  "strengths": zod.array(zod.string()),
+  "weaknesses": zod.array(zod.string()),
+  "recommendations": zod.array(zod.string()),
+  "calculatedAt": zod.coerce.date(),
+  "job": zod.object({
+  "id": zod.number(),
+  "externalId": zod.string(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "location": zod.string().nullish(),
+  "employmentType": zod.string().nullish(),
+  "remoteStatus": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "applyUrl": zod.string(),
+  "source": zod.string(),
+  "datePosted": zod.coerce.date().nullish(),
+  "dateCollected": zod.coerce.date(),
+  "isBookmarked": zod.boolean(),
+  "matchScore": zod.number().nullish()
+})
+})
+
+
+/**
+ * @summary Compute (or refresh) match score for a specific job
+ */
+export const ComputeJobMatchParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const computeJobMatchResponseTotalScoreMin = 0;
+export const computeJobMatchResponseTotalScoreMax = 100;
+
+
+
+export const ComputeJobMatchResponse = zod.object({
+  "id": zod.number(),
+  "jobId": zod.number(),
+  "totalScore": zod.number().min(computeJobMatchResponseTotalScoreMin).max(computeJobMatchResponseTotalScoreMax),
+  "skillsScore": zod.number(),
+  "techScore": zod.number(),
+  "experienceScore": zod.number(),
+  "educationScore": zod.number(),
+  "keywordScore": zod.number(),
+  "matchedSkills": zod.array(zod.string()),
+  "matchedTech": zod.array(zod.string()),
+  "matchedKeywords": zod.array(zod.string()),
+  "missingSkills": zod.array(zod.string()),
+  "missingTech": zod.array(zod.string()),
+  "missingKeywords": zod.array(zod.string()),
+  "strengths": zod.array(zod.string()),
+  "weaknesses": zod.array(zod.string()),
+  "recommendations": zod.array(zod.string()),
+  "calculatedAt": zod.coerce.date(),
+  "job": zod.object({
+  "id": zod.number(),
+  "externalId": zod.string(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "location": zod.string().nullish(),
+  "employmentType": zod.string().nullish(),
+  "remoteStatus": zod.string().nullish(),
+  "description": zod.string().nullish(),
+  "applyUrl": zod.string(),
+  "source": zod.string(),
+  "datePosted": zod.coerce.date().nullish(),
+  "dateCollected": zod.coerce.date(),
+  "isBookmarked": zod.boolean(),
+  "matchScore": zod.number().nullish()
+})
 })
 
 

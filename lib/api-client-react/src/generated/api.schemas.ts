@@ -99,6 +99,8 @@ export interface Job {
   datePosted?: string | null;
   dateCollected: string;
   isBookmarked: boolean;
+  /** @nullable */
+  matchScore?: number | null;
 }
 
 export interface JobsPage {
@@ -122,6 +124,54 @@ export interface FetchJobsResult {
 
 export interface BookmarkResponse {
   bookmarked: boolean;
+}
+
+export interface JobMatchResult {
+  id: number;
+  jobId: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  totalScore: number;
+  skillsScore: number;
+  techScore: number;
+  experienceScore: number;
+  educationScore: number;
+  keywordScore: number;
+  matchedSkills: string[];
+  matchedTech: string[];
+  matchedKeywords: string[];
+  missingSkills: string[];
+  missingTech: string[];
+  missingKeywords: string[];
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+  calculatedAt: string;
+  job: Job;
+}
+
+export interface UserMatchesPage {
+  matches: JobMatchResult[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+export interface MatchSummary {
+  top: number;
+  medium: number;
+  low: number;
+  total: number;
+  averageScore: number;
+}
+
+export interface ComputeMatchesResult {
+  matched: number;
+  skipped: number;
+  errors: string[];
 }
 
 export interface EducationEntry {
@@ -201,5 +251,37 @@ company?: string;
 source?: string;
 page?: number;
 limit?: number;
+sortBy?: GetJobsSortBy;
+sortDir?: GetJobsSortDir;
 };
+
+export type GetJobsSortBy = typeof GetJobsSortBy[keyof typeof GetJobsSortBy];
+
+
+export const GetJobsSortBy = {
+  dateCollected: 'dateCollected',
+  matchScore: 'matchScore',
+} as const;
+
+export type GetJobsSortDir = typeof GetJobsSortDir[keyof typeof GetJobsSortDir];
+
+
+export const GetJobsSortDir = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
+
+export type GetUserMatchesParams = {
+sortDir?: GetUserMatchesSortDir;
+page?: number;
+limit?: number;
+};
+
+export type GetUserMatchesSortDir = typeof GetUserMatchesSortDir[keyof typeof GetUserMatchesSortDir];
+
+
+export const GetUserMatchesSortDir = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
 

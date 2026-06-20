@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
-import { LayoutDashboard, User as UserIcon, FileText, BarChart2, Briefcase, LogOut } from "lucide-react";
+import { LayoutDashboard, User as UserIcon, FileText, BarChart2, Briefcase, Target, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -54,6 +54,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           >
             <Briefcase size={20} />
             Jobs
+          </Link>
+          <Link
+            href="/matches"
+            className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location.startsWith("/matches") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`}
+            data-testid="nav-matches"
+          >
+            <Target size={20} />
+            Match Score
           </Link>
         </nav>
 

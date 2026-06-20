@@ -87,6 +87,15 @@ function JobCard({
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               {sourceBadge(job.source)}
               {remoteStatusBadge(job.remoteStatus)}
+              {typeof job.matchScore === "number" && (
+                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
+                  job.matchScore >= 80 ? "bg-green-100 text-green-800" :
+                  job.matchScore >= 50 ? "bg-amber-100 text-amber-800" :
+                  "bg-red-100 text-red-800"
+                }`}>
+                  {job.matchScore} match
+                </span>
+              )}
               {job.employmentType && (
                 <span className="text-xs text-muted-foreground">{job.employmentType}</span>
               )}
@@ -199,6 +208,8 @@ export default function Jobs() {
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [isFetching, setIsFetching] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [sortBy, setSortBy] = useState<"dateCollected" | "matchScore">("dateCollected");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
   const limit = 20;
 
@@ -211,8 +222,10 @@ export default function Jobs() {
       source: sourceFilter || undefined,
       page,
       limit,
+      sortBy,
+      sortDir,
     },
-    { query: { queryKey: ["jobs", keyword, location, company, remoteFilter, sourceFilter, page] } }
+    { query: { queryKey: ["jobs", keyword, location, company, remoteFilter, sourceFilter, page, sortBy, sortDir] } }
   );
 
   const bookmarksQuery = useGetBookmarkedJobs({
@@ -303,8 +316,8 @@ export default function Jobs() {
           </Button>
         </div>
 
-        {/* View Toggle */}
-        <div className="flex items-center gap-2 border-b pb-3">
+        {/* View Toggle + Sort */}
+        <div className="flex items-center gap-2 border-b pb-3 flex-wrap">
           <button
             onClick={() => setViewMode("all")}
             className={`text-sm font-medium px-3 py-1.5 rounded-md transition-colors ${viewMode === "all" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-accent"}`}
@@ -318,6 +331,25 @@ export default function Jobs() {
             <Bookmark className="h-3.5 w-3.5" />
             Saved {viewMode === "bookmarks" && displayJobs.length > 0 && <span className="text-xs opacity-70">({displayJobs.length})</span>}
           </button>
+          {viewMode === "all" && (
+            <div className="ml-auto">
+              <select
+                value={`${sortBy}-${sortDir}`}
+                onChange={(e) => {
+                  const [by, dir] = e.target.value.split("-") as ["dateCollected" | "matchScore", "asc" | "desc"];
+                  setSortBy(by);
+                  setSortDir(dir);
+                  setPage(1);
+                }}
+                className="text-xs border rounded-md px-2.5 py-1.5 bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              >
+                <option value="dateCollected-desc">Newest First</option>
+                <option value="dateCollected-asc">Oldest First</option>
+                <option value="matchScore-desc">Best Match First</option>
+                <option value="matchScore-asc">Lowest Match First</option>
+              </select>
+            </div>
+          )}
         </div>
 
         {/* Search + Filters (only for All Jobs view) */}
