@@ -545,3 +545,356 @@ export const GetDashboardSummaryResponse = zod.object({
 })
 
 
+/**
+ * @summary Get user job applications with filtering and pagination
+ */
+export const getApplicationsQuerySortByDefault = `newest`;
+export const getApplicationsQueryPageDefault = 1;
+export const getApplicationsQueryLimitDefault = 20;
+
+export const GetApplicationsQueryParams = zod.object({
+  "status": zod.enum(['saved', 'applied', 'assessment_scheduled', 'interview_scheduled', 'hr_round', 'technical_round', 'offer_received', 'rejected', 'withdrawn']).optional(),
+  "company": zod.coerce.string().optional(),
+  "search": zod.coerce.string().optional(),
+  "dateFrom": zod.date().optional(),
+  "dateTo": zod.date().optional(),
+  "sortBy": zod.enum(['newest', 'oldest', 'priority']).default(getApplicationsQuerySortByDefault),
+  "page": zod.coerce.number().default(getApplicationsQueryPageDefault),
+  "limit": zod.coerce.number().default(getApplicationsQueryLimitDefault)
+})
+
+export const GetApplicationsResponse = zod.object({
+  "applications": zod.array(zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "jobLocation": zod.string().nullish(),
+  "applicationDate": zod.coerce.date(),
+  "source": zod.enum(['linkedin', 'internshala', 'company_website', 'referral', 'job_board', 'other']),
+  "jobUrl": zod.string().nullish(),
+  "status": zod.enum(['saved', 'applied', 'assessment_scheduled', 'interview_scheduled', 'hr_round', 'technical_round', 'offer_received', 'rejected', 'withdrawn']),
+  "personalNotes": zod.string().nullish(),
+  "priority": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number(),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Create a new job application
+ */
+
+
+export const createApplicationBodySourceDefault = `other`;
+export const createApplicationBodyStatusDefault = `saved`;
+export const createApplicationBodyPriorityDefault = 0;
+
+export const CreateApplicationBody = zod.object({
+  "companyName": zod.string().min(1),
+  "jobTitle": zod.string().min(1),
+  "jobLocation": zod.string().optional(),
+  "applicationDate": zod.coerce.date().optional(),
+  "source": zod.enum(['linkedin', 'internshala', 'company_website', 'referral', 'job_board', 'other']).default(createApplicationBodySourceDefault),
+  "jobUrl": zod.string().optional(),
+  "status": zod.enum(['saved', 'applied', 'assessment_scheduled', 'interview_scheduled', 'hr_round', 'technical_round', 'offer_received', 'rejected', 'withdrawn']).default(createApplicationBodyStatusDefault),
+  "personalNotes": zod.string().optional(),
+  "priority": zod.number().default(createApplicationBodyPriorityDefault)
+})
+
+
+/**
+ * @summary Get application statistics summary
+ */
+export const GetApplicationStatsResponse = zod.object({
+  "total": zod.number(),
+  "saved": zod.number(),
+  "applied": zod.number(),
+  "assessmentScheduled": zod.number(),
+  "interviewScheduled": zod.number(),
+  "hrRound": zod.number(),
+  "technicalRound": zod.number(),
+  "offerReceived": zod.number(),
+  "rejected": zod.number(),
+  "withdrawn": zod.number()
+})
+
+
+/**
+ * @summary Get a specific application by ID
+ */
+export const GetApplicationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetApplicationResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "jobLocation": zod.string().nullish(),
+  "applicationDate": zod.coerce.date(),
+  "source": zod.enum(['linkedin', 'internshala', 'company_website', 'referral', 'job_board', 'other']),
+  "jobUrl": zod.string().nullish(),
+  "status": zod.enum(['saved', 'applied', 'assessment_scheduled', 'interview_scheduled', 'hr_round', 'technical_round', 'offer_received', 'rejected', 'withdrawn']),
+  "personalNotes": zod.string().nullish(),
+  "priority": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "notes": zod.array(zod.object({
+  "id": zod.number(),
+  "applicationId": zod.number(),
+  "content": zod.string(),
+  "noteType": zod.enum(['general', 'interview_feedback', 'preparation', 'follow_up']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "reminders": zod.array(zod.object({
+  "id": zod.number(),
+  "applicationId": zod.number(),
+  "userId": zod.number(),
+  "title": zod.string(),
+  "reminderDate": zod.coerce.date(),
+  "reminderType": zod.enum(['assessment', 'interview', 'deadline', 'follow_up']),
+  "isDismissed": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})).optional()
+})
+
+
+/**
+ * @summary Update an application
+ */
+export const UpdateApplicationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+export const updateApplicationBodySourceDefault = `other`;
+export const updateApplicationBodyStatusDefault = `saved`;
+export const updateApplicationBodyPriorityDefault = 0;
+
+export const UpdateApplicationBody = zod.object({
+  "companyName": zod.string().min(1),
+  "jobTitle": zod.string().min(1),
+  "jobLocation": zod.string().optional(),
+  "applicationDate": zod.coerce.date().optional(),
+  "source": zod.enum(['linkedin', 'internshala', 'company_website', 'referral', 'job_board', 'other']).default(updateApplicationBodySourceDefault),
+  "jobUrl": zod.string().optional(),
+  "status": zod.enum(['saved', 'applied', 'assessment_scheduled', 'interview_scheduled', 'hr_round', 'technical_round', 'offer_received', 'rejected', 'withdrawn']).default(updateApplicationBodyStatusDefault),
+  "personalNotes": zod.string().optional(),
+  "priority": zod.number().default(updateApplicationBodyPriorityDefault)
+})
+
+export const UpdateApplicationResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "companyName": zod.string(),
+  "jobTitle": zod.string(),
+  "jobLocation": zod.string().nullish(),
+  "applicationDate": zod.coerce.date(),
+  "source": zod.enum(['linkedin', 'internshala', 'company_website', 'referral', 'job_board', 'other']),
+  "jobUrl": zod.string().nullish(),
+  "status": zod.enum(['saved', 'applied', 'assessment_scheduled', 'interview_scheduled', 'hr_round', 'technical_round', 'offer_received', 'rejected', 'withdrawn']),
+  "personalNotes": zod.string().nullish(),
+  "priority": zod.number(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete an application
+ */
+export const DeleteApplicationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get all notes for an application
+ */
+export const GetApplicationNotesParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetApplicationNotesResponse = zod.object({
+  "notes": zod.array(zod.object({
+  "id": zod.number(),
+  "applicationId": zod.number(),
+  "content": zod.string(),
+  "noteType": zod.enum(['general', 'interview_feedback', 'preparation', 'follow_up']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Add a note to an application
+ */
+export const CreateApplicationNoteParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+export const createApplicationNoteBodyNoteTypeDefault = `general`;
+
+export const CreateApplicationNoteBody = zod.object({
+  "content": zod.string().min(1),
+  "noteType": zod.enum(['general', 'interview_feedback', 'preparation', 'follow_up']).default(createApplicationNoteBodyNoteTypeDefault)
+})
+
+
+/**
+ * @summary Update an application note
+ */
+export const UpdateApplicationNoteParams = zod.object({
+  "noteId": zod.coerce.number()
+})
+
+
+export const updateApplicationNoteBodyNoteTypeDefault = `general`;
+
+export const UpdateApplicationNoteBody = zod.object({
+  "content": zod.string().min(1),
+  "noteType": zod.enum(['general', 'interview_feedback', 'preparation', 'follow_up']).default(updateApplicationNoteBodyNoteTypeDefault)
+})
+
+export const UpdateApplicationNoteResponse = zod.object({
+  "id": zod.number(),
+  "applicationId": zod.number(),
+  "content": zod.string(),
+  "noteType": zod.enum(['general', 'interview_feedback', 'preparation', 'follow_up']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete an application note
+ */
+export const DeleteApplicationNoteParams = zod.object({
+  "noteId": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get upcoming reminders for the current user
+ */
+export const getRemindersQueryIncludeDismissedDefault = false;
+
+export const GetRemindersQueryParams = zod.object({
+  "includeDismissed": zod.coerce.boolean().default(getRemindersQueryIncludeDismissedDefault)
+})
+
+export const GetRemindersResponse = zod.object({
+  "reminders": zod.array(zod.object({
+  "id": zod.number(),
+  "applicationId": zod.number(),
+  "userId": zod.number(),
+  "title": zod.string(),
+  "reminderDate": zod.coerce.date(),
+  "reminderType": zod.enum(['assessment', 'interview', 'deadline', 'follow_up']),
+  "isDismissed": zod.boolean(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Create a new reminder
+ */
+
+export const createReminderBodyReminderTypeDefault = `deadline`;
+
+export const CreateReminderBody = zod.object({
+  "applicationId": zod.number(),
+  "title": zod.string().min(1),
+  "reminderDate": zod.coerce.date(),
+  "reminderType": zod.enum(['assessment', 'interview', 'deadline', 'follow_up']).default(createReminderBodyReminderTypeDefault)
+})
+
+
+/**
+ * @summary Update a reminder
+ */
+export const UpdateReminderParams = zod.object({
+  "reminderId": zod.coerce.number()
+})
+
+
+export const updateReminderBodyReminderTypeDefault = `deadline`;
+
+export const UpdateReminderBody = zod.object({
+  "applicationId": zod.number(),
+  "title": zod.string().min(1),
+  "reminderDate": zod.coerce.date(),
+  "reminderType": zod.enum(['assessment', 'interview', 'deadline', 'follow_up']).default(updateReminderBodyReminderTypeDefault)
+})
+
+export const UpdateReminderResponse = zod.object({
+  "id": zod.number(),
+  "applicationId": zod.number(),
+  "userId": zod.number(),
+  "title": zod.string(),
+  "reminderDate": zod.coerce.date(),
+  "reminderType": zod.enum(['assessment', 'interview', 'deadline', 'follow_up']),
+  "isDismissed": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a reminder
+ */
+export const DeleteReminderParams = zod.object({
+  "reminderId": zod.coerce.number()
+})
+
+
+/**
+ * @summary Dismiss a reminder
+ */
+export const DismissReminderParams = zod.object({
+  "reminderId": zod.coerce.number()
+})
+
+export const DismissReminderResponse = zod.object({
+  "id": zod.number(),
+  "applicationId": zod.number(),
+  "userId": zod.number(),
+  "title": zod.string(),
+  "reminderDate": zod.coerce.date(),
+  "reminderType": zod.enum(['assessment', 'interview', 'deadline', 'follow_up']),
+  "isDismissed": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get application analytics data
+ */
+export const GetApplicationAnalyticsResponse = zod.object({
+  "applicationsPerMonth": zod.array(zod.object({
+  "month": zod.number(),
+  "year": zod.number(),
+  "count": zod.number()
+})),
+  "interviewConversionRate": zod.number(),
+  "offerRate": zod.number(),
+  "rejectionRate": zod.number(),
+  "successRatio": zod.number(),
+  "statusBreakdown": zod.array(zod.object({
+  "status": zod.string(),
+  "count": zod.number()
+}))
+})
+
+

@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
-import { LayoutDashboard, User as UserIcon, FileText, BarChart2, Briefcase, Target, LogOut } from "lucide-react";
+import { LayoutDashboard, User as UserIcon, FileText, ChartBar as BarChart2, Briefcase, Target, LogOut, FolderKanban, ChartPie as PieChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -62,6 +62,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           >
             <Target size={20} />
             Match Score
+          </Link>
+          <Link
+            href="/applications"
+            className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location.startsWith("/applications") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`}
+            data-testid="nav-applications"
+          >
+            <FolderKanban size={20} />
+            Applications
+          </Link>
+          <Link
+            href="/analytics"
+            className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location === "/analytics" ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`}
+            data-testid="nav-analytics"
+          >
+            <PieChart size={20} />
+            Analytics
           </Link>
         </nav>
 

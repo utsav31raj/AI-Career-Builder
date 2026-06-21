@@ -243,6 +243,264 @@ export interface DashboardSummary {
   skills?: string[];
 }
 
+export type JobApplicationSource = typeof JobApplicationSource[keyof typeof JobApplicationSource];
+
+
+export const JobApplicationSource = {
+  linkedin: 'linkedin',
+  internshala: 'internshala',
+  company_website: 'company_website',
+  referral: 'referral',
+  job_board: 'job_board',
+  other: 'other',
+} as const;
+
+export type JobApplicationStatus = typeof JobApplicationStatus[keyof typeof JobApplicationStatus];
+
+
+export const JobApplicationStatus = {
+  saved: 'saved',
+  applied: 'applied',
+  assessment_scheduled: 'assessment_scheduled',
+  interview_scheduled: 'interview_scheduled',
+  hr_round: 'hr_round',
+  technical_round: 'technical_round',
+  offer_received: 'offer_received',
+  rejected: 'rejected',
+  withdrawn: 'withdrawn',
+} as const;
+
+export interface JobApplication {
+  id: number;
+  userId: number;
+  companyName: string;
+  jobTitle: string;
+  /** @nullable */
+  jobLocation?: string | null;
+  applicationDate: string;
+  source: JobApplicationSource;
+  /** @nullable */
+  jobUrl?: string | null;
+  status: JobApplicationStatus;
+  /** @nullable */
+  personalNotes?: string | null;
+  priority: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type JobApplicationDetailsSource = typeof JobApplicationDetailsSource[keyof typeof JobApplicationDetailsSource];
+
+
+export const JobApplicationDetailsSource = {
+  linkedin: 'linkedin',
+  internshala: 'internshala',
+  company_website: 'company_website',
+  referral: 'referral',
+  job_board: 'job_board',
+  other: 'other',
+} as const;
+
+export type JobApplicationDetailsStatus = typeof JobApplicationDetailsStatus[keyof typeof JobApplicationDetailsStatus];
+
+
+export const JobApplicationDetailsStatus = {
+  saved: 'saved',
+  applied: 'applied',
+  assessment_scheduled: 'assessment_scheduled',
+  interview_scheduled: 'interview_scheduled',
+  hr_round: 'hr_round',
+  technical_round: 'technical_round',
+  offer_received: 'offer_received',
+  rejected: 'rejected',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type ApplicationNoteNoteType = typeof ApplicationNoteNoteType[keyof typeof ApplicationNoteNoteType];
+
+
+export const ApplicationNoteNoteType = {
+  general: 'general',
+  interview_feedback: 'interview_feedback',
+  preparation: 'preparation',
+  follow_up: 'follow_up',
+} as const;
+
+export interface ApplicationNote {
+  id: number;
+  applicationId: number;
+  content: string;
+  noteType: ApplicationNoteNoteType;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ApplicationReminderReminderType = typeof ApplicationReminderReminderType[keyof typeof ApplicationReminderReminderType];
+
+
+export const ApplicationReminderReminderType = {
+  assessment: 'assessment',
+  interview: 'interview',
+  deadline: 'deadline',
+  follow_up: 'follow_up',
+} as const;
+
+export interface ApplicationReminder {
+  id: number;
+  applicationId: number;
+  userId: number;
+  title: string;
+  reminderDate: string;
+  reminderType: ApplicationReminderReminderType;
+  isDismissed: boolean;
+  createdAt: string;
+}
+
+export interface JobApplicationDetails {
+  id: number;
+  userId: number;
+  companyName: string;
+  jobTitle: string;
+  /** @nullable */
+  jobLocation?: string | null;
+  applicationDate: string;
+  source: JobApplicationDetailsSource;
+  /** @nullable */
+  jobUrl?: string | null;
+  status: JobApplicationDetailsStatus;
+  /** @nullable */
+  personalNotes?: string | null;
+  priority: number;
+  createdAt: string;
+  updatedAt: string;
+  notes: ApplicationNote[];
+  reminders?: ApplicationReminder[];
+}
+
+export type ApplicationInputSource = typeof ApplicationInputSource[keyof typeof ApplicationInputSource];
+
+
+export const ApplicationInputSource = {
+  linkedin: 'linkedin',
+  internshala: 'internshala',
+  company_website: 'company_website',
+  referral: 'referral',
+  job_board: 'job_board',
+  other: 'other',
+} as const;
+
+export type ApplicationInputStatus = typeof ApplicationInputStatus[keyof typeof ApplicationInputStatus];
+
+
+export const ApplicationInputStatus = {
+  saved: 'saved',
+  applied: 'applied',
+  assessment_scheduled: 'assessment_scheduled',
+  interview_scheduled: 'interview_scheduled',
+  hr_round: 'hr_round',
+  technical_round: 'technical_round',
+  offer_received: 'offer_received',
+  rejected: 'rejected',
+  withdrawn: 'withdrawn',
+} as const;
+
+export interface ApplicationInput {
+  /** @minLength 1 */
+  companyName: string;
+  /** @minLength 1 */
+  jobTitle: string;
+  jobLocation?: string;
+  applicationDate?: string;
+  source?: ApplicationInputSource;
+  jobUrl?: string;
+  status?: ApplicationInputStatus;
+  personalNotes?: string;
+  priority?: number;
+}
+
+export interface ApplicationsPage {
+  applications: JobApplication[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+export interface ApplicationStats {
+  total: number;
+  saved: number;
+  applied: number;
+  assessmentScheduled: number;
+  interviewScheduled: number;
+  hrRound: number;
+  technicalRound: number;
+  offerReceived: number;
+  rejected: number;
+  withdrawn: number;
+}
+
+export interface ApplicationNotesResponse {
+  notes: ApplicationNote[];
+}
+
+export type NoteInputNoteType = typeof NoteInputNoteType[keyof typeof NoteInputNoteType];
+
+
+export const NoteInputNoteType = {
+  general: 'general',
+  interview_feedback: 'interview_feedback',
+  preparation: 'preparation',
+  follow_up: 'follow_up',
+} as const;
+
+export interface NoteInput {
+  /** @minLength 1 */
+  content: string;
+  noteType?: NoteInputNoteType;
+}
+
+export interface RemindersResponse {
+  reminders: ApplicationReminder[];
+}
+
+export type ReminderInputReminderType = typeof ReminderInputReminderType[keyof typeof ReminderInputReminderType];
+
+
+export const ReminderInputReminderType = {
+  assessment: 'assessment',
+  interview: 'interview',
+  deadline: 'deadline',
+  follow_up: 'follow_up',
+} as const;
+
+export interface ReminderInput {
+  applicationId: number;
+  /** @minLength 1 */
+  title: string;
+  reminderDate: string;
+  reminderType?: ReminderInputReminderType;
+}
+
+export interface MonthlyApplications {
+  month: number;
+  year: number;
+  count: number;
+}
+
+export interface StatusBreakdown {
+  status: string;
+  count: number;
+}
+
+export interface ApplicationAnalytics {
+  applicationsPerMonth: MonthlyApplications[];
+  interviewConversionRate: number;
+  offerRate: number;
+  rejectionRate: number;
+  successRatio: number;
+  statusBreakdown: StatusBreakdown[];
+}
+
 export type GetJobsParams = {
 keyword?: string;
 location?: string;
@@ -284,4 +542,43 @@ export const GetUserMatchesSortDir = {
   asc: 'asc',
   desc: 'desc',
 } as const;
+
+export type GetApplicationsParams = {
+status?: GetApplicationsStatus;
+company?: string;
+search?: string;
+dateFrom?: string;
+dateTo?: string;
+sortBy?: GetApplicationsSortBy;
+page?: number;
+limit?: number;
+};
+
+export type GetApplicationsStatus = typeof GetApplicationsStatus[keyof typeof GetApplicationsStatus];
+
+
+export const GetApplicationsStatus = {
+  saved: 'saved',
+  applied: 'applied',
+  assessment_scheduled: 'assessment_scheduled',
+  interview_scheduled: 'interview_scheduled',
+  hr_round: 'hr_round',
+  technical_round: 'technical_round',
+  offer_received: 'offer_received',
+  rejected: 'rejected',
+  withdrawn: 'withdrawn',
+} as const;
+
+export type GetApplicationsSortBy = typeof GetApplicationsSortBy[keyof typeof GetApplicationsSortBy];
+
+
+export const GetApplicationsSortBy = {
+  newest: 'newest',
+  oldest: 'oldest',
+  priority: 'priority',
+} as const;
+
+export type GetRemindersParams = {
+includeDismissed?: boolean;
+};
 

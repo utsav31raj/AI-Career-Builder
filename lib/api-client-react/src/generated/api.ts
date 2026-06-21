@@ -20,6 +20,13 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ApplicationAnalytics,
+  ApplicationInput,
+  ApplicationNote,
+  ApplicationNotesResponse,
+  ApplicationReminder,
+  ApplicationStats,
+  ApplicationsPage,
   AuthResponse,
   BookmarkResponse,
   BookmarkedJobsResponse,
@@ -27,17 +34,24 @@ import type {
   DashboardSummary,
   ErrorResponse,
   FetchJobsResult,
+  GetApplicationsParams,
   GetJobsParams,
+  GetRemindersParams,
   GetUserMatchesParams,
   HealthStatus,
   Job,
+  JobApplication,
+  JobApplicationDetails,
   JobMatchResult,
   JobsPage,
   LoginInput,
   MatchSummary,
+  NoteInput,
   Profile,
   ProfileInput,
   RegisterInput,
+  ReminderInput,
+  RemindersResponse,
   Resume,
   ResumeAnalysis,
   User,
@@ -1763,6 +1777,1192 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetDashboardSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetApplicationsUrl = (params?: GetApplicationsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/applications?${stringifiedParams}` : `/api/applications`
+}
+
+/**
+ * @summary Get user job applications with filtering and pagination
+ */
+export const getApplications = async (params?: GetApplicationsParams, options?: RequestInit): Promise<ApplicationsPage> => {
+
+  return customFetch<ApplicationsPage>(getGetApplicationsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApplicationsQueryKey = (params?: GetApplicationsParams,) => {
+    return [
+    `/api/applications`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApplicationsQueryOptions = <TData = Awaited<ReturnType<typeof getApplications>>, TError = ErrorType<unknown>>(params?: GetApplicationsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApplicationsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApplications>>> = ({ signal }) => getApplications(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApplications>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetApplicationsQueryResult = NonNullable<Awaited<ReturnType<typeof getApplications>>>
+export type GetApplicationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get user job applications with filtering and pagination
+ */
+
+export function useGetApplications<TData = Awaited<ReturnType<typeof getApplications>>, TError = ErrorType<unknown>>(
+ params?: GetApplicationsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetApplicationsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateApplicationUrl = () => {
+
+
+
+
+  return `/api/applications`
+}
+
+/**
+ * @summary Create a new job application
+ */
+export const createApplication = async (applicationInput: ApplicationInput, options?: RequestInit): Promise<JobApplication> => {
+
+  return customFetch<JobApplication>(getCreateApplicationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      applicationInput,)
+  }
+);}
+
+
+
+
+export const getCreateApplicationMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApplication>>, TError,{data: BodyType<ApplicationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createApplication>>, TError,{data: BodyType<ApplicationInput>}, TContext> => {
+
+const mutationKey = ['createApplication'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createApplication>>, {data: BodyType<ApplicationInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createApplication(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof createApplication>>>
+    export type CreateApplicationMutationBody = BodyType<ApplicationInput>
+    export type CreateApplicationMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a new job application
+ */
+export const useCreateApplication = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApplication>>, TError,{data: BodyType<ApplicationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createApplication>>,
+        TError,
+        {data: BodyType<ApplicationInput>},
+        TContext
+      > => {
+      return useMutation(getCreateApplicationMutationOptions(options));
+    }
+
+export const getGetApplicationStatsUrl = () => {
+
+
+
+
+  return `/api/applications/stats`
+}
+
+/**
+ * @summary Get application statistics summary
+ */
+export const getApplicationStats = async ( options?: RequestInit): Promise<ApplicationStats> => {
+
+  return customFetch<ApplicationStats>(getGetApplicationStatsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApplicationStatsQueryKey = () => {
+    return [
+    `/api/applications/stats`
+    ] as const;
+    }
+
+
+export const getGetApplicationStatsQueryOptions = <TData = Awaited<ReturnType<typeof getApplicationStats>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplicationStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApplicationStatsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApplicationStats>>> = ({ signal }) => getApplicationStats({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApplicationStats>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetApplicationStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getApplicationStats>>>
+export type GetApplicationStatsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get application statistics summary
+ */
+
+export function useGetApplicationStats<TData = Awaited<ReturnType<typeof getApplicationStats>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplicationStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetApplicationStatsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetApplicationUrl = (id: number,) => {
+
+
+
+
+  return `/api/applications/${id}`
+}
+
+/**
+ * @summary Get a specific application by ID
+ */
+export const getApplication = async (id: number, options?: RequestInit): Promise<JobApplicationDetails> => {
+
+  return customFetch<JobApplicationDetails>(getGetApplicationUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApplicationQueryKey = (id: number,) => {
+    return [
+    `/api/applications/${id}`
+    ] as const;
+    }
+
+
+export const getGetApplicationQueryOptions = <TData = Awaited<ReturnType<typeof getApplication>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplication>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApplicationQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApplication>>> = ({ signal }) => getApplication(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApplication>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetApplicationQueryResult = NonNullable<Awaited<ReturnType<typeof getApplication>>>
+export type GetApplicationQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a specific application by ID
+ */
+
+export function useGetApplication<TData = Awaited<ReturnType<typeof getApplication>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplication>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetApplicationQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateApplicationUrl = (id: number,) => {
+
+
+
+
+  return `/api/applications/${id}`
+}
+
+/**
+ * @summary Update an application
+ */
+export const updateApplication = async (id: number,
+    applicationInput: ApplicationInput, options?: RequestInit): Promise<JobApplication> => {
+
+  return customFetch<JobApplication>(getUpdateApplicationUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      applicationInput,)
+  }
+);}
+
+
+
+
+export const getUpdateApplicationMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApplication>>, TError,{id: number;data: BodyType<ApplicationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateApplication>>, TError,{id: number;data: BodyType<ApplicationInput>}, TContext> => {
+
+const mutationKey = ['updateApplication'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateApplication>>, {id: number;data: BodyType<ApplicationInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateApplication(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof updateApplication>>>
+    export type UpdateApplicationMutationBody = BodyType<ApplicationInput>
+    export type UpdateApplicationMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update an application
+ */
+export const useUpdateApplication = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApplication>>, TError,{id: number;data: BodyType<ApplicationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateApplication>>,
+        TError,
+        {id: number;data: BodyType<ApplicationInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateApplicationMutationOptions(options));
+    }
+
+export const getDeleteApplicationUrl = (id: number,) => {
+
+
+
+
+  return `/api/applications/${id}`
+}
+
+/**
+ * @summary Delete an application
+ */
+export const deleteApplication = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteApplicationUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteApplicationMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApplication>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteApplication>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteApplication'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApplication>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteApplication(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteApplicationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApplication>>>
+
+    export type DeleteApplicationMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete an application
+ */
+export const useDeleteApplication = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApplication>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteApplication>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteApplicationMutationOptions(options));
+    }
+
+export const getGetApplicationNotesUrl = (id: number,) => {
+
+
+
+
+  return `/api/applications/${id}/notes`
+}
+
+/**
+ * @summary Get all notes for an application
+ */
+export const getApplicationNotes = async (id: number, options?: RequestInit): Promise<ApplicationNotesResponse> => {
+
+  return customFetch<ApplicationNotesResponse>(getGetApplicationNotesUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApplicationNotesQueryKey = (id: number,) => {
+    return [
+    `/api/applications/${id}/notes`
+    ] as const;
+    }
+
+
+export const getGetApplicationNotesQueryOptions = <TData = Awaited<ReturnType<typeof getApplicationNotes>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplicationNotes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApplicationNotesQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApplicationNotes>>> = ({ signal }) => getApplicationNotes(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApplicationNotes>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetApplicationNotesQueryResult = NonNullable<Awaited<ReturnType<typeof getApplicationNotes>>>
+export type GetApplicationNotesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get all notes for an application
+ */
+
+export function useGetApplicationNotes<TData = Awaited<ReturnType<typeof getApplicationNotes>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplicationNotes>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetApplicationNotesQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateApplicationNoteUrl = (id: number,) => {
+
+
+
+
+  return `/api/applications/${id}/notes`
+}
+
+/**
+ * @summary Add a note to an application
+ */
+export const createApplicationNote = async (id: number,
+    noteInput: NoteInput, options?: RequestInit): Promise<ApplicationNote> => {
+
+  return customFetch<ApplicationNote>(getCreateApplicationNoteUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      noteInput,)
+  }
+);}
+
+
+
+
+export const getCreateApplicationNoteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApplicationNote>>, TError,{id: number;data: BodyType<NoteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createApplicationNote>>, TError,{id: number;data: BodyType<NoteInput>}, TContext> => {
+
+const mutationKey = ['createApplicationNote'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createApplicationNote>>, {id: number;data: BodyType<NoteInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createApplicationNote(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateApplicationNoteMutationResult = NonNullable<Awaited<ReturnType<typeof createApplicationNote>>>
+    export type CreateApplicationNoteMutationBody = BodyType<NoteInput>
+    export type CreateApplicationNoteMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Add a note to an application
+ */
+export const useCreateApplicationNote = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApplicationNote>>, TError,{id: number;data: BodyType<NoteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createApplicationNote>>,
+        TError,
+        {id: number;data: BodyType<NoteInput>},
+        TContext
+      > => {
+      return useMutation(getCreateApplicationNoteMutationOptions(options));
+    }
+
+export const getUpdateApplicationNoteUrl = (noteId: number,) => {
+
+
+
+
+  return `/api/notes/${noteId}`
+}
+
+/**
+ * @summary Update an application note
+ */
+export const updateApplicationNote = async (noteId: number,
+    noteInput: NoteInput, options?: RequestInit): Promise<ApplicationNote> => {
+
+  return customFetch<ApplicationNote>(getUpdateApplicationNoteUrl(noteId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      noteInput,)
+  }
+);}
+
+
+
+
+export const getUpdateApplicationNoteMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApplicationNote>>, TError,{noteId: number;data: BodyType<NoteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateApplicationNote>>, TError,{noteId: number;data: BodyType<NoteInput>}, TContext> => {
+
+const mutationKey = ['updateApplicationNote'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateApplicationNote>>, {noteId: number;data: BodyType<NoteInput>}> = (props) => {
+          const {noteId,data} = props ?? {};
+
+          return  updateApplicationNote(noteId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateApplicationNoteMutationResult = NonNullable<Awaited<ReturnType<typeof updateApplicationNote>>>
+    export type UpdateApplicationNoteMutationBody = BodyType<NoteInput>
+    export type UpdateApplicationNoteMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update an application note
+ */
+export const useUpdateApplicationNote = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApplicationNote>>, TError,{noteId: number;data: BodyType<NoteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateApplicationNote>>,
+        TError,
+        {noteId: number;data: BodyType<NoteInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateApplicationNoteMutationOptions(options));
+    }
+
+export const getDeleteApplicationNoteUrl = (noteId: number,) => {
+
+
+
+
+  return `/api/notes/${noteId}`
+}
+
+/**
+ * @summary Delete an application note
+ */
+export const deleteApplicationNote = async (noteId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteApplicationNoteUrl(noteId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteApplicationNoteMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApplicationNote>>, TError,{noteId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteApplicationNote>>, TError,{noteId: number}, TContext> => {
+
+const mutationKey = ['deleteApplicationNote'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApplicationNote>>, {noteId: number}> = (props) => {
+          const {noteId} = props ?? {};
+
+          return  deleteApplicationNote(noteId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteApplicationNoteMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApplicationNote>>>
+
+    export type DeleteApplicationNoteMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete an application note
+ */
+export const useDeleteApplicationNote = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApplicationNote>>, TError,{noteId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteApplicationNote>>,
+        TError,
+        {noteId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteApplicationNoteMutationOptions(options));
+    }
+
+export const getGetRemindersUrl = (params?: GetRemindersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/reminders?${stringifiedParams}` : `/api/reminders`
+}
+
+/**
+ * @summary Get upcoming reminders for the current user
+ */
+export const getReminders = async (params?: GetRemindersParams, options?: RequestInit): Promise<RemindersResponse> => {
+
+  return customFetch<RemindersResponse>(getGetRemindersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRemindersQueryKey = (params?: GetRemindersParams,) => {
+    return [
+    `/api/reminders`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetRemindersQueryOptions = <TData = Awaited<ReturnType<typeof getReminders>>, TError = ErrorType<unknown>>(params?: GetRemindersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReminders>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRemindersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReminders>>> = ({ signal }) => getReminders(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReminders>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRemindersQueryResult = NonNullable<Awaited<ReturnType<typeof getReminders>>>
+export type GetRemindersQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get upcoming reminders for the current user
+ */
+
+export function useGetReminders<TData = Awaited<ReturnType<typeof getReminders>>, TError = ErrorType<unknown>>(
+ params?: GetRemindersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReminders>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRemindersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateReminderUrl = () => {
+
+
+
+
+  return `/api/reminders`
+}
+
+/**
+ * @summary Create a new reminder
+ */
+export const createReminder = async (reminderInput: ReminderInput, options?: RequestInit): Promise<ApplicationReminder> => {
+
+  return customFetch<ApplicationReminder>(getCreateReminderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      reminderInput,)
+  }
+);}
+
+
+
+
+export const getCreateReminderMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReminder>>, TError,{data: BodyType<ReminderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createReminder>>, TError,{data: BodyType<ReminderInput>}, TContext> => {
+
+const mutationKey = ['createReminder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createReminder>>, {data: BodyType<ReminderInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createReminder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReminderMutationResult = NonNullable<Awaited<ReturnType<typeof createReminder>>>
+    export type CreateReminderMutationBody = BodyType<ReminderInput>
+    export type CreateReminderMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a new reminder
+ */
+export const useCreateReminder = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReminder>>, TError,{data: BodyType<ReminderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createReminder>>,
+        TError,
+        {data: BodyType<ReminderInput>},
+        TContext
+      > => {
+      return useMutation(getCreateReminderMutationOptions(options));
+    }
+
+export const getUpdateReminderUrl = (reminderId: number,) => {
+
+
+
+
+  return `/api/reminders/${reminderId}`
+}
+
+/**
+ * @summary Update a reminder
+ */
+export const updateReminder = async (reminderId: number,
+    reminderInput: ReminderInput, options?: RequestInit): Promise<ApplicationReminder> => {
+
+  return customFetch<ApplicationReminder>(getUpdateReminderUrl(reminderId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      reminderInput,)
+  }
+);}
+
+
+
+
+export const getUpdateReminderMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateReminder>>, TError,{reminderId: number;data: BodyType<ReminderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateReminder>>, TError,{reminderId: number;data: BodyType<ReminderInput>}, TContext> => {
+
+const mutationKey = ['updateReminder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateReminder>>, {reminderId: number;data: BodyType<ReminderInput>}> = (props) => {
+          const {reminderId,data} = props ?? {};
+
+          return  updateReminder(reminderId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateReminderMutationResult = NonNullable<Awaited<ReturnType<typeof updateReminder>>>
+    export type UpdateReminderMutationBody = BodyType<ReminderInput>
+    export type UpdateReminderMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a reminder
+ */
+export const useUpdateReminder = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateReminder>>, TError,{reminderId: number;data: BodyType<ReminderInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateReminder>>,
+        TError,
+        {reminderId: number;data: BodyType<ReminderInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateReminderMutationOptions(options));
+    }
+
+export const getDeleteReminderUrl = (reminderId: number,) => {
+
+
+
+
+  return `/api/reminders/${reminderId}`
+}
+
+/**
+ * @summary Delete a reminder
+ */
+export const deleteReminder = async (reminderId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteReminderUrl(reminderId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteReminderMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteReminder>>, TError,{reminderId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteReminder>>, TError,{reminderId: number}, TContext> => {
+
+const mutationKey = ['deleteReminder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteReminder>>, {reminderId: number}> = (props) => {
+          const {reminderId} = props ?? {};
+
+          return  deleteReminder(reminderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteReminderMutationResult = NonNullable<Awaited<ReturnType<typeof deleteReminder>>>
+
+    export type DeleteReminderMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a reminder
+ */
+export const useDeleteReminder = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteReminder>>, TError,{reminderId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteReminder>>,
+        TError,
+        {reminderId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteReminderMutationOptions(options));
+    }
+
+export const getDismissReminderUrl = (reminderId: number,) => {
+
+
+
+
+  return `/api/reminders/${reminderId}/dismiss`
+}
+
+/**
+ * @summary Dismiss a reminder
+ */
+export const dismissReminder = async (reminderId: number, options?: RequestInit): Promise<ApplicationReminder> => {
+
+  return customFetch<ApplicationReminder>(getDismissReminderUrl(reminderId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getDismissReminderMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissReminder>>, TError,{reminderId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof dismissReminder>>, TError,{reminderId: number}, TContext> => {
+
+const mutationKey = ['dismissReminder'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof dismissReminder>>, {reminderId: number}> = (props) => {
+          const {reminderId} = props ?? {};
+
+          return  dismissReminder(reminderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DismissReminderMutationResult = NonNullable<Awaited<ReturnType<typeof dismissReminder>>>
+
+    export type DismissReminderMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Dismiss a reminder
+ */
+export const useDismissReminder = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissReminder>>, TError,{reminderId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof dismissReminder>>,
+        TError,
+        {reminderId: number},
+        TContext
+      > => {
+      return useMutation(getDismissReminderMutationOptions(options));
+    }
+
+export const getGetApplicationAnalyticsUrl = () => {
+
+
+
+
+  return `/api/analytics/applications`
+}
+
+/**
+ * @summary Get application analytics data
+ */
+export const getApplicationAnalytics = async ( options?: RequestInit): Promise<ApplicationAnalytics> => {
+
+  return customFetch<ApplicationAnalytics>(getGetApplicationAnalyticsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApplicationAnalyticsQueryKey = () => {
+    return [
+    `/api/analytics/applications`
+    ] as const;
+    }
+
+
+export const getGetApplicationAnalyticsQueryOptions = <TData = Awaited<ReturnType<typeof getApplicationAnalytics>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplicationAnalytics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApplicationAnalyticsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApplicationAnalytics>>> = ({ signal }) => getApplicationAnalytics({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApplicationAnalytics>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetApplicationAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getApplicationAnalytics>>>
+export type GetApplicationAnalyticsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get application analytics data
+ */
+
+export function useGetApplicationAnalytics<TData = Awaited<ReturnType<typeof getApplicationAnalytics>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApplicationAnalytics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetApplicationAnalyticsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

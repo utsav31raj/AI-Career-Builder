@@ -14,6 +14,9 @@ import Resume from "@/pages/resume";
 import Analysis from "@/pages/analysis";
 import Jobs from "@/pages/jobs";
 import Matches from "@/pages/matches";
+import Applications from "@/pages/applications";
+import ApplicationDetail from "@/pages/application-detail";
+import Analytics from "@/pages/analytics";
 
 const queryClient = new QueryClient();
 
@@ -57,6 +60,24 @@ function Router() {
       <Route path="/matches">
         <ProtectedRoute>
           <Matches />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/applications">
+        <ProtectedRoute>
+          <Applications />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/applications/:id">
+        <ProtectedRoute>
+          <ApplicationDetail />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/analytics">
+        <ProtectedRoute>
+          <Analytics />
         </ProtectedRoute>
       </Route>
 
