@@ -28,6 +28,8 @@ tags:
     description: Application reminders operations
   - name: analytics
     description: Application analytics operations
+  - name: ai-assistant
+    description: AI-powered application assistant operations
 
 paths:
   /healthz:
@@ -970,6 +972,208 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApplicationAnalytics"
 
+  /ai-assistant/jobs/{jobId}/analysis:
+    get:
+      operationId: getAiAnalysis
+      tags: [ai-assistant]
+      summary: Get AI analysis for a job
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: AI analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationAiAnalysis"
+        "404":
+          description: Analysis not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: generateAiAnalysis
+      tags: [ai-assistant]
+      summary: Generate AI analysis for a job
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: AI analysis generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationAiAnalysis"
+        "404":
+          description: Job or resume analysis not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /ai-assistant/jobs/{jobId}/cover-letter:
+    get:
+      operationId: getCoverLetter
+      tags: [ai-assistant]
+      summary: Get cover letter for a job
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cover letter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedCoverLetter"
+        "404":
+          description: Cover letter not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: generateCoverLetter
+      tags: [ai-assistant]
+      summary: Generate cover letter for a job
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cover letter generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedCoverLetter"
+        "404":
+          description: Job or resume analysis not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateCoverLetter
+      tags: [ai-assistant]
+      summary: Update cover letter content
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoverLetterUpdate"
+      responses:
+        "200":
+          description: Cover letter updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedCoverLetter"
+        "404":
+          description: Cover letter not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /ai-assistant/jobs/{jobId}/interview-prep:
+    get:
+      operationId: getInterviewPrep
+      tags: [ai-assistant]
+      summary: Get interview preparation for a job
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Interview preparation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewPreparationSet"
+        "404":
+          description: Interview prep not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: generateInterviewPrep
+      tags: [ai-assistant]
+      summary: Generate interview preparation for a job
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Interview preparation generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewPreparationSet"
+        "404":
+          description: Job or resume analysis not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /ai-assistant/stats:
+    get:
+      operationId: getAiAssistantStats
+      tags: [ai-assistant]
+      summary: Get AI assistant usage statistics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: AI assistant statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiAssistantStats"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1711,4 +1915,128 @@ components:
         status:
           type: string
         count:
+          type: integer
+
+    ApplicationAiAnalysis:
+      type: object
+      required: [id, userId, jobId, readinessScore, recommendationType, strengths, missingSkills, improvementAreas, recommendations, missingKeywords, atsTips, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        jobId:
+          type: integer
+        readinessScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        recommendationType:
+          type: string
+          enum: [strongly_recommended, recommended_after_improvements, not_recommended]
+        strengths:
+          type: array
+          items:
+            type: string
+        missingSkills:
+          type: array
+          items:
+            type: string
+        improvementAreas:
+          type: array
+          items:
+            type: string
+        recommendations:
+          type: array
+          items:
+            type: string
+        missingKeywords:
+          type: array
+          items:
+            type: string
+        atsTips:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    GeneratedCoverLetter:
+      type: object
+      required: [id, userId, jobId, content, version, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        jobId:
+          type: integer
+        content:
+          type: string
+        editedContent:
+          type: ["string", "null"]
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CoverLetterUpdate:
+      type: object
+      required: [editedContent]
+      properties:
+        editedContent:
+          type: string
+
+    InterviewPreparationSet:
+      type: object
+      required: [id, userId, jobId, technicalQuestions, behavioralQuestions, hrQuestions, topicsToRevise, keyConcepts, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        jobId:
+          type: integer
+        technicalQuestions:
+          type: array
+          items:
+            type: string
+        behavioralQuestions:
+          type: array
+          items:
+            type: string
+        hrQuestions:
+          type: array
+          items:
+            type: string
+        topicsToRevise:
+          type: array
+          items:
+            type: string
+        keyConcepts:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AiAssistantStats:
+      type: object
+      required: [analysesGenerated, coverLettersCreated, stronglyRecommended, recommendedAfterImprovements, notRecommended]
+      properties:
+        analysesGenerated:
+          type: integer
+        coverLettersCreated:
+          type: integer
+        stronglyRecommended:
+          type: integer
+        recommendedAfterImprovements:
+          type: integer
+        notRecommended:
           type: integer

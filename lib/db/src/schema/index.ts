@@ -8,3 +8,4 @@ export * from "./job_matches";
 export * from "./job_applications";
 export * from "./application_notes";
 export * from "./application_reminders";
+export * from "./application_ai_analysis";

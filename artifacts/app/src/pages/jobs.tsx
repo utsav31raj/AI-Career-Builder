@@ -18,11 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Briefcase, Search, MapPin, RefreshCw, Bookmark, BookmarkCheck,
-  ExternalLink, Building2, CalendarDays, Loader2, Filter, X,
-  Globe, ChevronLeft, ChevronRight,
-} from "lucide-react";
+import { Briefcase, Search, MapPin, RefreshCw, Bookmark, BookmarkCheck, ExternalLink, Building2, CalendarDays, Loader as Loader2, ListFilter as Filter, X, Globe, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 
 type RemoteFilter = "all" | "remote" | "hybrid" | "onsite";
 type ViewMode = "all" | "bookmarks";
@@ -162,10 +158,15 @@ function JobDetailDialog({ job, onClose, onBookmarkToggle }: {
           </div>
         </DialogHeader>
 
-        <div className="flex gap-3 mt-4 pt-4 border-t shrink-0">
+        <div className="flex gap-3 mt-4 pt-4 border-t shrink-0 flex-wrap">
           <Button asChild className="flex-1">
             <a href={job.applyUrl} target="_blank" rel="noreferrer">
               <ExternalLink className="mr-2 h-4 w-4" /> Apply Now
+            </a>
+          </Button>
+          <Button asChild variant="secondary" className="gap-2">
+            <a href={`/ai-assistant/${job.id}`}>
+              <Sparkles className="h-4 w-4" /> AI Assistant
             </a>
           </Button>
           <Button

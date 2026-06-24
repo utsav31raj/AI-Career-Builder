@@ -17,6 +17,7 @@ import Matches from "@/pages/matches";
 import Applications from "@/pages/applications";
 import ApplicationDetail from "@/pages/application-detail";
 import Analytics from "@/pages/analytics";
+import AiAssistant from "@/pages/ai-assistant";
 
 const queryClient = new QueryClient();
 
@@ -78,6 +79,12 @@ function Router() {
       <Route path="/analytics">
         <ProtectedRoute>
           <Analytics />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/ai-assistant/:id">
+        <ProtectedRoute>
+          <AiAssistant />
         </ProtectedRoute>
       </Route>
 

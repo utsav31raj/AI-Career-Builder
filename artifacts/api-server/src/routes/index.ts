@@ -8,6 +8,7 @@ import dashboardRouter from "./dashboard";
 import jobsRouter from "./jobs";
 import applicationsRouter from "./applications";
 import analyticsRouter from "./analytics";
+import aiAssistantRouter from "./aiAssistant";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(dashboardRouter);
 router.use(jobsRouter);
 router.use(applicationsRouter);
 router.use(analyticsRouter);
+router.use(aiAssistantRouter);
 
 export default router;
