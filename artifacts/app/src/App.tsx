@@ -13,6 +13,8 @@ import Profile from "@/pages/profile";
 import Resume from "@/pages/resume";
 import Analysis from "@/pages/analysis";
 import Jobs from "@/pages/jobs";
+import JobFeed from "@/pages/job-feed";
+import SavedSearches from "@/pages/saved-searches";
 import Matches from "@/pages/matches";
 import Applications from "@/pages/applications";
 import ApplicationDetail from "@/pages/application-detail";
@@ -55,6 +57,18 @@ function Router() {
       <Route path="/jobs">
         <ProtectedRoute>
           <Jobs />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/job-feed">
+        <ProtectedRoute>
+          <JobFeed />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/saved-searches">
+        <ProtectedRoute>
+          <SavedSearches />
         </ProtectedRoute>
       </Route>
 

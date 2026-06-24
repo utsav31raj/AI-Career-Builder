@@ -20,6 +20,8 @@ tags:
     description: Dashboard operations
   - name: jobs
     description: Job discovery operations
+  - name: job-aggregation
+    description: Multi-platform job aggregation operations
   - name: applications
     description: Job application tracking operations
   - name: notes
@@ -1174,6 +1176,358 @@ paths:
               schema:
                 $ref: "#/components/schemas/AiAssistantStats"
 
+  # ─── Job Aggregation Endpoints ────────────────────────────────────────
+
+  /jobs/aggregate:
+    get:
+      operationId: aggregateJobs
+      tags: [job-aggregation]
+      summary: Aggregate jobs from multiple providers
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: keywords
+          in: query
+          schema:
+            type: string
+        - name: location
+          in: query
+          schema:
+            type: string
+        - name: sources
+          in: query
+          schema:
+            type: string
+          description: Comma-separated list of job sources
+        - name: employmentTypes
+          in: query
+          schema:
+            type: string
+        - name: remoteOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
+        - name: salaryMin
+          in: query
+          schema:
+            type: integer
+        - name: salaryMax
+          in: query
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [relevance, date, salary]
+            default: relevance
+      responses:
+        "200":
+          description: Aggregated jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AggregatedJobsResponse"
+
+  /jobs/recommendations:
+    get:
+      operationId: getJobRecommendations
+      tags: [job-aggregation]
+      summary: Get personalized job recommendations
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Job recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobRecommendations"
+
+  /jobs/trending:
+    get:
+      operationId: getTrendingJobs
+      tags: [job-aggregation]
+      summary: Get trending jobs
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Trending jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrendingJobsResponse"
+
+  /jobs/new:
+    get:
+      operationId: getNewJobs
+      tags: [job-aggregation]
+      summary: Get newly posted jobs
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: since
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: New jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewJobsResponse"
+
+  /jobs/feed:
+    get:
+      operationId: getJobFeed
+      tags: [job-aggregation]
+      summary: Get personalized job feed with sections
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Personalized job feed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobFeedResponse"
+
+  /jobs/aggregated/bookmarks:
+    get:
+      operationId: getAggregatedBookmarks
+      tags: [job-aggregation]
+      summary: Get user's bookmarked aggregated jobs
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Bookmarked jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AggregatedBookmarksResponse"
+    post:
+      operationId: createAggregatedBookmark
+      tags: [job-aggregation]
+      summary: Bookmark an aggregated job
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookmarkInput"
+      responses:
+        "200":
+          description: Job bookmarked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookmarkResult"
+
+  /jobs/aggregated/bookmarks/{id}:
+    delete:
+      operationId: deleteAggregatedBookmark
+      tags: [job-aggregation]
+      summary: Remove a bookmark
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bookmark removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookmarkResult"
+
+  /jobs/saved-searches:
+    get:
+      operationId: getSavedSearches
+      tags: [job-aggregation]
+      summary: Get user's saved searches
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Saved searches
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSearchesResponse"
+    post:
+      operationId: createSavedSearch
+      tags: [job-aggregation]
+      summary: Save a search
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedSearchInput"
+      responses:
+        "200":
+          description: Search saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSearch"
+
+  /jobs/saved-searches/{id}:
+    put:
+      operationId: updateSavedSearch
+      tags: [job-aggregation]
+      summary: Update a saved search
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavedSearchInput"
+      responses:
+        "200":
+          description: Search updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSearch"
+    delete:
+      operationId: deleteSavedSearch
+      tags: [job-aggregation]
+      summary: Delete a saved search
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Search deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /jobs/saved-searches/{id}/run:
+    post:
+      operationId: runSavedSearch
+      tags: [job-aggregation]
+      summary: Re-run a saved search
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedSearchResults"
+
+  /jobs/sources:
+    get:
+      operationId: getJobSources
+      tags: [job-aggregation]
+      summary: Get list of available job sources
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Job sources
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobSourcesResponse"
+
+  /jobs/notification-preferences:
+    get:
+      operationId: getNotificationPreferences
+      tags: [job-aggregation]
+      summary: Get notification preferences
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Notification preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+    put:
+      operationId: updateNotificationPreferences
+      tags: [job-aggregation]
+      summary: Update notification preferences
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationPreferencesInput"
+      responses:
+        "200":
+          description: Preferences updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -2040,3 +2394,395 @@ components:
           type: integer
         notRecommended:
           type: integer
+
+    # Job Aggregation Schemas
+    AggregatedJob:
+      type: object
+      required: [id, externalId, source, company, title, applicationUrl, remote, isNew, skills, technologies, benefits]
+      properties:
+        id:
+          type: integer
+        externalId:
+          type: string
+        source:
+          type: string
+          enum: [linkedin, indeed, naukri, internshala, wellfound, unstop, glassdoor, foundit, cutshort, hirist, yc, company_portal, greenhouse, lever]
+        company:
+          type: string
+        companyLogo:
+          type: ["string", "null"]
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        remote:
+          type: boolean
+        employmentType:
+          type: ["string", "null"]
+          enum: [full_time, part_time, contract, internship, freelance]
+        experienceLevel:
+          type: ["string", "null"]
+          enum: [entry, junior, mid, senior, lead, manager, director]
+        salaryMin:
+          type: ["integer", "null"]
+        salaryMax:
+          type: ["integer", "null"]
+        skills:
+          type: array
+          items:
+            type: string
+        technologies:
+          type: array
+          items:
+            type: string
+        benefits:
+          type: array
+          items:
+            type: string
+        postedDate:
+          type: ["string", "null"]
+          format: date-time
+        applicationUrl:
+          type: string
+        companyWebsite:
+          type: ["string", "null"]
+        jobType:
+          type: ["string", "null"]
+        isNew:
+          type: boolean
+        matchScore:
+          type: ["integer", "null"]
+        recommendationCategory:
+          type: ["string", "null"]
+          enum: [apply_immediately, good_fit, low_priority]
+        strengths:
+          type: array
+          items:
+            type: string
+        missingSkills:
+          type: array
+          items:
+            type: string
+        explanation:
+          type: ["string", "null"]
+
+    AggregatedJobsResponse:
+      type: object
+      required: [jobs, total, page, limit, hasMore, sources]
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatedJob"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        hasMore:
+          type: boolean
+        sources:
+          type: object
+          additionalProperties:
+            type: integer
+
+    JobRecommendations:
+      type: object
+      required: [recommended, applyImmediately, goodFit]
+      properties:
+        recommended:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatedJob"
+        applyImmediately:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatedJob"
+        goodFit:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatedJob"
+
+    TrendingJobsResponse:
+      type: object
+      required: [jobs]
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatedJob"
+
+    NewJobsResponse:
+      type: object
+      required: [jobs, total, since]
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatedJob"
+        total:
+          type: integer
+        since:
+          type: string
+          format: date-time
+
+    FeedSection:
+      type: object
+      required: [id, title, description, jobs, totalCount]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatedJob"
+        totalCount:
+          type: integer
+
+    JobFeedResponse:
+      type: object
+      required: [sections, stats]
+      properties:
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedSection"
+        stats:
+          type: object
+          required: [totalJobs, newToday, newThisWeek, bySource]
+          properties:
+            totalJobs:
+              type: integer
+            newToday:
+              type: integer
+            newThisWeek:
+              type: integer
+            bySource:
+              type: object
+              additionalProperties:
+                type: integer
+
+    BookmarkedAggregatedJob:
+      type: object
+      required: [id, notes, applyLater, bookmarkedAt, job]
+      properties:
+        id:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        priorityTag:
+          type: ["string", "null"]
+          enum: [high, medium, low]
+        applyLater:
+          type: boolean
+        bookmarkedAt:
+          type: string
+          format: date-time
+        job:
+          $ref: "#/components/schemas/AggregatedJob"
+
+    AggregatedBookmarksResponse:
+      type: object
+      required: [bookmarks]
+      properties:
+        bookmarks:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookmarkedAggregatedJob"
+
+    CreateBookmarkInput:
+      type: object
+      required: [aggregatedJobId]
+      properties:
+        aggregatedJobId:
+          type: integer
+        notes:
+          type: string
+        priorityTag:
+          type: string
+          enum: [high, medium, low]
+        applyLater:
+          type: boolean
+          default: false
+
+    BookmarkResult:
+      type: object
+      required: [bookmarked]
+      properties:
+        bookmarked:
+          type: boolean
+        bookmark:
+          $ref: "#/components/schemas/BookmarkedAggregatedJob"
+
+    SavedSearch:
+      type: object
+      required: [id, userId, name, locations, sources, employmentTypes, experienceLevels, remoteOnly, skills, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        keywords:
+          type: ["string", "null"]
+        locations:
+          type: array
+          items:
+            type: string
+        sources:
+          type: array
+          items:
+            type: string
+        employmentTypes:
+          type: array
+          items:
+            type: string
+        experienceLevels:
+          type: array
+          items:
+            type: string
+        remoteOnly:
+          type: boolean
+        salaryMin:
+          type: ["integer", "null"]
+        salaryMax:
+          type: ["integer", "null"]
+        skills:
+          type: array
+          items:
+            type: string
+        lastRunAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SavedSearchesResponse:
+      type: object
+      required: [searches]
+      properties:
+        searches:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedSearch"
+
+    SavedSearchInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        keywords:
+          type: string
+        locations:
+          type: array
+          items:
+            type: string
+        sources:
+          type: array
+          items:
+            type: string
+        employmentTypes:
+          type: array
+          items:
+            type: string
+        experienceLevels:
+          type: array
+          items:
+            type: string
+        remoteOnly:
+          type: boolean
+          default: false
+        salaryMin:
+          type: integer
+        salaryMax:
+          type: integer
+        skills:
+          type: array
+          items:
+            type: string
+
+    SavedSearchResults:
+      type: object
+      required: [jobs, total, lastRunAt]
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AggregatedJob"
+        total:
+          type: integer
+        lastRunAt:
+          type: string
+          format: date-time
+
+    DeleteResult:
+      type: object
+      required: [deleted]
+      properties:
+        deleted:
+          type: boolean
+
+    JobSource:
+      type: object
+      required: [name, displayName]
+      properties:
+        name:
+          type: string
+        displayName:
+          type: string
+
+    JobSourcesResponse:
+      type: object
+      required: [sources]
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobSource"
+
+    NotificationPreferences:
+      type: object
+      required: [newMatchingJobs, highMatchJobs, savedSearchUpdates, emailNotifications, pushNotifications]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        newMatchingJobs:
+          type: boolean
+        highMatchJobs:
+          type: boolean
+        savedSearchUpdates:
+          type: boolean
+        emailNotifications:
+          type: boolean
+        pushNotifications:
+          type: boolean
+
+    NotificationPreferencesInput:
+      type: object
+      properties:
+        newMatchingJobs:
+          type: boolean
+        highMatchJobs:
+          type: boolean
+        savedSearchUpdates:
+          type: boolean
+        emailNotifications:
+          type: boolean
+        pushNotifications:
+          type: boolean

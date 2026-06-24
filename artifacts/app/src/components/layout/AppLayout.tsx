@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
-import { LayoutDashboard, User as UserIcon, FileText, ChartBar as BarChart2, Briefcase, Target, LogOut, FolderKanban, ChartPie as PieChart } from "lucide-react";
+import { LayoutDashboard, User as UserIcon, FileText, ChartBar as BarChart2, Briefcase, Target, LogOut, FolderKanban, ChartPie as PieChart, Sparkles, Bookmark, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -49,11 +49,27 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </Link>
           <Link
             href="/jobs"
-            className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location.startsWith("/jobs") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`}
+            className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location.startsWith("/jobs") && !location.startsWith("/job-feed") ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`}
             data-testid="nav-jobs"
           >
             <Briefcase size={20} />
             Jobs
+          </Link>
+          <Link
+            href="/job-feed"
+            className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location === "/job-feed" ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`}
+            data-testid="nav-job-feed"
+          >
+            <Sparkles size={20} />
+            Job Feed
+          </Link>
+          <Link
+            href="/saved-searches"
+            className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${location === "/saved-searches" ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : "text-sidebar-foreground hover:bg-sidebar-accent/50"}`}
+            data-testid="nav-saved-searches"
+          >
+            <Search size={20} />
+            Saved Searches
           </Link>
           <Link
             href="/matches"
